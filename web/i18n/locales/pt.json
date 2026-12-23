@@ -46,6 +46,7 @@
   "success": "Sucesso",
   "dashboard": "Dashboard",
   "clients": "Clientes",
+  "workers": "Equipe",
   "budgets": "Orçamentos",
   "services": "Serviços",
   "reminders": "Lembretes",
@@ -53,7 +54,6 @@
   "account": "Conta",
   "openMenu": "Abrir menu",
   "closeMenu": "Fechar menu",
-
   "newClient": "Adicionar cliente",
   "newService": "Adicionar serviço",
   "newBudget": "Adicionar orçamento",
@@ -163,6 +163,41 @@
       "emailPlaceholder": "Digite e-mail",
       "phonePlaceholder": "(11) 99999-9999",
       "observationsPlaceholder": "Notas sobre o cliente..."
+    }
+  },
+  "worker": {
+    "manage": "Gerencie os funcionários, ajudantes e terceiros",
+    "search": "Pesquisar por nome",
+    "filter": "Todos tipos",
+    "noData": "Nenhum profissional encontrado",
+    "noDataDescription": "Comece adicionando seu primeiro profissional",
+    "filterAll": "Todos",
+    "totalLoaded": "Profissionais carregados",
+    "items": "itens",
+    "created": "Profissional salvo com sucesso",
+    "updated": "Profissional atualizado com sucesso",
+    "deleted": "Profissional removido com sucesso",
+    "new": "Novo profissional",
+    "edit": "Editar profissional",
+    "name": "Nome",
+    "email": "Email",
+    "phone": "Telefone",
+    "cpf": "CPF",
+    "typeLabel": "Tipo",
+    "type": {
+      "FUNCIONARIO": "Funcionário",
+      "AJUDANTE": "Ajudante",
+      "TERCEIRO": "Terceiro"
+    },
+    "form": {
+      "namePlaceholder": "Ex: João Silva",
+      "emailPlaceholder": "Digite e-mail",
+      "phonePlaceholder": "(11) 99999-9999",
+      "cpfPlaceholder": "000.000.000-00"
+    },
+    "errors": {
+      "duplicateCpf": "Já existe um profissional cadastrado com este CPF",
+      "invalidData": "Dados inválidos. Verifique as informações e tente novamente"
     }
   },
   "service": {
@@ -342,7 +377,8 @@
     "passwordRules": "Senha deve conter pelo menos 8 caracteres",
     "loginError": "Erro ao realizar login.",
     "registerError": "Não foi possível realizar o cadastro",
-    "saveError": "Erro ao salvar"
+    "saveError": "Erro ao salvar",
+    "invalidCpf": "CPF inválido"
   },
   "landingPage": {
     "badge": "Plataforma EHS Solutions",

@@ -17,6 +17,20 @@
   - Exclusão é soft delete via `DELETE`.
 - Campos: nome (obrigatório), e-mail, telefone e observações. E-mail inválido → 400.
 
+## Equipe
+
+- Cadastro no serviço `users` (externo `/users/workers`), de funcionários, ajudantes e terceiros
+  (`FUNCIONARIO`, `AJUDANTE`, `TERCEIRO`) para futuros repasses; por enquanto só armazena os dados pessoais.
+- Todo profissional pertence ao usuário logado (isolamento por `user_id`).
+- Campos obrigatórios: nome, e-mail (válido), telefone e CPF.
+  - CPF validado pelos dígitos verificadores e armazenado só com números (11 dígitos);
+    inválido → 400.
+  - CPF único por usuário entre profissionais ativos; duplicado → 409.
+- Exclusão é soft delete via `DELETE` (`WorkerStatus`: `ACTIVE`, `DELETED`).
+- Dados pessoais cobertos pela purga LGPD.
+- Web: menu **Equipe** (`/workers`), listagem com busca por nome, filtro por tipo,
+  paginação, criação/edição em modal e exclusão.
+
 ## Orçamento
 
 - Todo orçamento nasce `DRAFT` e pertence ao usuário; o cliente vinculado também precisa

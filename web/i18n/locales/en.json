@@ -46,6 +46,7 @@
   "success": "Success",
   "dashboard": "Dashboard",
   "clients": "Clients",
+  "workers": "Team",
   "budgets": "Budgets",
   "services": "Services",
   "reminders": "Reminders",
@@ -53,7 +54,6 @@
   "account": "Account",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
-
   "newClient": "Add client",
   "newService": "Add service",
   "newBudget": "Add budget",
@@ -163,6 +163,41 @@
       "emailPlaceholder": "Enter email",
       "phonePlaceholder": "(11) 99999-9999",
       "observationsPlaceholder": "Notes about this client..."
+    }
+  },
+  "worker": {
+    "manage": "Manage employees, helpers and third parties",
+    "search": "Search by name",
+    "filter": "All types",
+    "noData": "No professionals found",
+    "noDataDescription": "Start by adding your first professional",
+    "filterAll": "All",
+    "totalLoaded": "Loaded professionals",
+    "items": "items",
+    "created": "Professional saved successfully",
+    "updated": "Professional updated successfully",
+    "deleted": "Professional removed successfully",
+    "new": "New professional",
+    "edit": "Edit professional",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "cpf": "CPF",
+    "typeLabel": "Type",
+    "type": {
+      "FUNCIONARIO": "Employee",
+      "AJUDANTE": "Helper",
+      "TERCEIRO": "Third party"
+    },
+    "form": {
+      "namePlaceholder": "Ex: John Doe",
+      "emailPlaceholder": "Enter email",
+      "phonePlaceholder": "(11) 99999-9999",
+      "cpfPlaceholder": "000.000.000-00"
+    },
+    "errors": {
+      "duplicateCpf": "A professional with this CPF is already registered",
+      "invalidData": "Invalid data. Check the information and try again"
     }
   },
   "service": {
@@ -342,7 +377,8 @@
     "passwordRules": "Password must contain at least 8 characters",
     "loginError": "Could not complete login.",
     "registerError": "Could not complete registration",
-    "saveError": "Could not save"
+    "saveError": "Could not save",
+    "invalidCpf": "Invalid CPF"
   },
   "landingPage": {
     "badge": "EHS Solutions Platform",

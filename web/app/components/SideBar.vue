@@ -20,6 +20,12 @@ const items: NavigationMenuItem[][] = [[{
   active: props.active?.includes('clients')
 },
 {
+  label: $t('workers'),
+  icon: 'i-lucide-hard-hat',
+  to: '/workers',
+  active: props.active?.includes('workers')
+},
+{
   label: $t('budgets'),
   to: '/budgets',
   icon: 'i-lucide-notebook',
