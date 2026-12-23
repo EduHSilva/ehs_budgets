@@ -474,7 +474,7 @@ onMounted(async () => {
         </UBadge>
       </div>
 
-      <UPageGrid class="mb-6">
+      <UPageGrid class="mb-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <UPageCard
           :title="$t('reminder.todayCard')"
           :description="`${summary.today} ${$t('reminder.items')}`"

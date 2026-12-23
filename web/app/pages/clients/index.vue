@@ -10,6 +10,7 @@ type ClientRow = Client
 
 const search = ref('')
 const filter = ref('')
+const loading = ref(false)
 const pagination = ref({
   pageIndex: 0,
   pageSize: 10
@@ -43,15 +44,30 @@ const modalRef = ref<InstanceType<typeof ClientModal> | null>(null)
 
 const edit = ref(false)
 const selectedClient = ref<Client | null>(null)
+const deleteOpen = ref(false)
+const deleteTarget = ref<Client | null>(null)
+const deleting = ref(false)
 function openModal() {
   modalRef.value?.openModal()
 }
 
-function refreshClients() {
-  $clientService.find(pagination.value.pageIndex, search.value, filter.value, pagination.value.pageSize).then((res) => {
+async function refreshClients() {
+  loading.value = true
+  try {
+    const res = await $clientService.find(pagination.value.pageIndex, search.value, filter.value, pagination.value.pageSize)
     totalItems.value = res.data.total ?? 0
     data.value = res.data.items
-  })
+  } catch (e) {
+    console.error(e)
+    toast.add({
+      title: $t('attention'),
+      description: $t('errors.saveError'),
+      icon: 'i-lucide-alert-triangle',
+      color: 'error'
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
 function applyFilters() {
@@ -147,7 +163,7 @@ const columns: ColumnDef<ClientRow>[] = [
             'color': 'error',
             'variant': 'ghost',
             'aria-label': $t('delete'),
-            'onClick': () => deleteClient(row.original.id || '')
+            'onClick': () => askDelete(row.original)
           })
         ]
       )
@@ -166,16 +182,38 @@ function showNewClient() {
   openModal()
 }
 
-function deleteClient(id: string) {
-  $clientService.delete(id).then(() => {
+function askDelete(client: ClientRow) {
+  deleteTarget.value = client
+  deleteOpen.value = true
+}
+
+async function confirmDelete() {
+  const target = deleteTarget.value
+  if (!target?.id || deleting.value) return
+
+  deleting.value = true
+  try {
+    await $clientService.delete(target.id)
+    deleteOpen.value = false
+    deleteTarget.value = null
+    toast.add({
+      title: $t('success'),
+      description: $t('client.deleted'),
+      icon: 'i-lucide-check',
+      color: 'success'
+    })
+    await refreshClients()
+  } catch (e) {
+    console.error(e)
     toast.add({
       title: $t('attention'),
-      description: $t('client.deleted'),
+      description: $t('errors.saveError'),
       icon: 'i-lucide-alert-triangle',
       color: 'error'
     })
-    refreshClients()
-  })
+  } finally {
+    deleting.value = false
+  }
 }
 </script>
 
@@ -200,6 +238,7 @@ function deleteClient(id: string) {
             color="neutral"
             variant="outline"
             :label="$t('common.refresh')"
+            :loading="loading"
             @click="refreshClients"
           />
           <UButton
@@ -337,7 +376,7 @@ function deleteClient(id: string) {
                 color="error"
                 variant="ghost"
                 :aria-label="$t('delete')"
-                @click="deleteClient(client.id || '')"
+                @click="askDelete(client)"
               />
             </div>
           </div>
@@ -348,9 +387,19 @@ function deleteClient(id: string) {
           class="hidden md:table"
           :columns="columns"
           :data="data"
-        />
+          :loading="loading"
+        >
+          <template #loading>
+            <div class="flex justify-center py-6">
+              <UIcon
+                name="i-lucide-loader-circle"
+                class="size-5 animate-spin text-muted"
+              />
+            </div>
+          </template>
+        </UTable>
 
-        <div class="hidden justify-end border-t border-default pt-4 px-4 md:flex">
+        <div class="flex justify-center border-t border-default px-4 pt-4 md:justify-end">
           <UPagination
             :page="pagination.pageIndex + 1"
             :items-per-page="pagination.pageSize"
@@ -366,5 +415,33 @@ function deleteClient(id: string) {
       :mode="edit ? 'edit' : 'create'"
       @saved="refreshClients"
     />
+
+    <UModal
+      v-model:open="deleteOpen"
+      class="max-w-md"
+      :title="$t('client.deleteTitle')"
+    >
+      <template #body>
+        <p class="text-sm text-muted">
+          {{ $t('client.deleteDescription') }}
+        </p>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            :label="$t('cancel')"
+            @click="deleteOpen = false"
+          />
+          <UButton
+            color="error"
+            :label="$t('common.confirmDelete')"
+            :loading="deleting"
+            @click="confirmDelete"
+          />
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>

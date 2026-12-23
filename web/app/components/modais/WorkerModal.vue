@@ -74,7 +74,6 @@ defineExpose({ openModal, closeModal })
     v-model:open="open"
     prevent-close
     class="max-w-5xl"
-    fullscreen
     :title="mode === 'edit' ? $t('worker.edit') : $t('worker.new')"
   >
     <template #body>

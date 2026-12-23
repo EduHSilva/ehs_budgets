@@ -34,12 +34,20 @@ useSeoMeta({
 
 <template>
   <div class="min-h-screen bg-default text-default">
+    <NuxtLoadingIndicator
+      color="var(--ui-ehs-primary)"
+      :height="3"
+      :throttle="100"
+    />
     <CustomHeader />
     <NuxtPage />
     <footer class="border-t border-default bg-elevated/40 px-4 py-3 text-sm text-muted">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span>Orçamentos • Desenvolvido por EHS Solutions • © {{ new Date().getFullYear() }}</span>
-        <a href="/app/privacidade/" class="text-primary hover:underline">{{ $t('privacyPolicy') }}</a>
+        <a
+          href="/app/privacidade/"
+          class="text-primary hover:underline"
+        >{{ $t('privacyPolicy') }}</a>
       </div>
     </footer>
   </div>

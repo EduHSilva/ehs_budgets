@@ -24,13 +24,6 @@ const dashData = computed(() => data.value?.data)
 const recentBudgets = computed(() => dashData.value?.recentServices ?? [])
 const router = useRouter()
 
-const quickLinks = [
-  { label: 'clients', to: '/clients', icon: 'i-lucide-users' },
-  { label: 'budgets', to: '/budgets', icon: 'i-lucide-notebook' },
-  { label: 'kanban.title', to: '/kanban', icon: 'i-lucide-kanban' },
-  { label: 'reminders', to: '/reminders', icon: 'i-lucide-bell-dot' }
-]
-
 function goToBudget(id?: string) {
   if (!id) return
   router.push(`/budgets/${id}/preview`)
@@ -104,23 +97,8 @@ const refreshEvent = () => {
         />
       </UPageGrid>
 
-      <UCard class="mb-6">
-        <div class="flex flex-wrap items-center gap-2">
-          <UButton
-            v-for="link in quickLinks"
-            :key="link.to"
-            size="xs"
-            color="neutral"
-            variant="soft"
-            :icon="link.icon"
-            :label="$t(link.label)"
-            :to="link.to"
-          />
-        </div>
-      </UCard>
-
-      <div class="grid gap-6 xl:grid-cols-2">
-        <UCard>
+      <div class="grid gap-6 xl:grid-cols-3">
+        <UCard class="xl:col-span-2">
           <template #header>
             <h3 class="ehs-section-title">
               {{ $t('recentBudgets') }}

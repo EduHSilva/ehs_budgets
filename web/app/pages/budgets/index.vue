@@ -11,6 +11,7 @@ type BudgetRow = Budget & { status?: string }
 const search = ref('')
 const filter = ref('')
 const paymentFilter = ref('')
+const loading = ref(false)
 const pagination = ref({
   pageIndex: 0,
   pageSize: 10
@@ -69,16 +70,31 @@ const modalRef = ref<InstanceType<typeof BudgetModal> | null>(null)
 
 const edit = ref(false)
 const selectedBudget = ref<Budget | null>(null)
+const deleteOpen = ref(false)
+const deleteTarget = ref<BudgetRow | null>(null)
+const deleting = ref(false)
 
 function openModal() {
   modalRef.value?.openModal()
 }
 
-function refresh() {
-  $budgetService.find(pagination.value.pageIndex, search.value, filter.value, pagination.value.pageSize, paymentFilter.value).then((res) => {
+async function refresh() {
+  loading.value = true
+  try {
+    const res = await $budgetService.find(pagination.value.pageIndex, search.value, filter.value, pagination.value.pageSize, paymentFilter.value)
     totalItems.value = res.data.total ?? 0
     data.value = res.data.items
-  })
+  } catch (e) {
+    console.error(e)
+    toast.add({
+      title: $t('attention'),
+      description: $t('errors.saveError'),
+      icon: 'i-lucide-alert-triangle',
+      color: 'error'
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
 function applyFilters() {
@@ -215,7 +231,7 @@ const columns: ColumnDef<BudgetRow>[] = [
             'color': 'error',
             'variant': 'ghost',
             'aria-label': $t('delete'),
-            'onClick': () => deleteBudget(row.original.id ?? '')
+            'onClick': () => askDelete(row.original)
           })
         ]
       )
@@ -239,16 +255,38 @@ function showModal() {
   openModal()
 }
 
-function deleteBudget(id: string) {
-  $budgetService.delete(id).then(() => {
+function askDelete(budget: BudgetRow) {
+  deleteTarget.value = budget
+  deleteOpen.value = true
+}
+
+async function confirmDelete() {
+  const target = deleteTarget.value
+  if (!target?.id || deleting.value) return
+
+  deleting.value = true
+  try {
+    await $budgetService.delete(target.id)
+    deleteOpen.value = false
+    deleteTarget.value = null
+    toast.add({
+      title: $t('success'),
+      description: $t('budget.deletedSuccess'),
+      icon: 'i-lucide-check',
+      color: 'success'
+    })
+    await refresh()
+  } catch (e) {
+    console.error(e)
     toast.add({
       title: $t('attention'),
-      description: $t('budget.deletedSuccess'),
+      description: $t('errors.saveError'),
       icon: 'i-lucide-alert-triangle',
       color: 'error'
     })
-    refresh()
-  })
+  } finally {
+    deleting.value = false
+  }
 }
 </script>
 
@@ -273,6 +311,7 @@ function deleteBudget(id: string) {
             color="neutral"
             variant="outline"
             :label="$t('common.refresh')"
+            :loading="loading"
             @click="refresh"
           />
           <UButton
@@ -429,7 +468,7 @@ function deleteBudget(id: string) {
                 color="error"
                 variant="ghost"
                 :aria-label="$t('delete')"
-                @click="deleteBudget(budgetRow.id ?? '')"
+                @click="askDelete(budgetRow)"
               />
             </div>
           </div>
@@ -439,9 +478,19 @@ function deleteBudget(id: string) {
           class="hidden md:table"
           :columns="columns"
           :data="data"
-        />
+          :loading="loading"
+        >
+          <template #loading>
+            <div class="flex justify-center py-6">
+              <UIcon
+                name="i-lucide-loader-circle"
+                class="size-5 animate-spin text-muted"
+              />
+            </div>
+          </template>
+        </UTable>
 
-        <div class="hidden justify-end border-t border-default pt-4 px-4 md:flex">
+        <div class="flex justify-center border-t border-default px-4 pt-4 md:justify-end">
           <UPagination
             :page="pagination.pageIndex + 1"
             :items-per-page="pagination.pageSize"
@@ -457,5 +506,33 @@ function deleteBudget(id: string) {
       :mode="edit ? 'edit' : 'create'"
       @saved="refresh"
     />
+
+    <UModal
+      v-model:open="deleteOpen"
+      class="max-w-md"
+      :title="$t('budget.deleteTitle')"
+    >
+      <template #body>
+        <p class="text-sm text-muted">
+          {{ $t('budget.deleteDescription') }}
+        </p>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            :label="$t('cancel')"
+            @click="deleteOpen = false"
+          />
+          <UButton
+            color="error"
+            :label="$t('common.confirmDelete')"
+            :loading="deleting"
+            @click="confirmDelete"
+          />
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>
