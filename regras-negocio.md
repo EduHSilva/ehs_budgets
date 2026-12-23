@@ -42,6 +42,20 @@
   - O prestador também pode aprovar pelo preview (botão "Aprovar" em `WAITING`/`SEND`).
   - No front o link é montado sobre a origem atual + `approval/{token}` e aparece no
     preview, no PDF (clicável) e na mensagem do WhatsApp.
+- Cobrança por link de pagamento (Stripe):
+  - Campos de pagamento no orçamento: `paymentStatus` (`NONE`, `PENDING`, `PAID`,
+    `CANCELED`, `EXPIRED`, padrão `NONE`), `paymentUrl`, `paymentLinkId` e `paidAt`.
+    O `status` do orçamento/kanban não muda ao pagar.
+  - O prestador gera o link manualmente no preview (`POST /budgets/{id}/payment-link`)
+    quando o orçamento está `APPROVED`/`WORKING` com total > 0; o endpoint é
+    idempotente enquanto `PENDING`. Valores zero/negativos → 400; inelegível ou já
+    `PAID` → 409; `payments` indisponível → 502/503.
+  - O link aparece no preview (status, copiar/abrir, data de pagamento, PDF e WhatsApp)
+    e na página pública de aprovação, onde o cliente clica em "Pagar agora" e retorna
+    para a mesma página após o checkout; o webhook do Stripe confirma o pagamento.
+  - A lista de orçamentos tem filtro por status de pagamento (`GET /budgets?paymentStatus=`)
+    e badges de pagamento aparecem na lista, no kanban, no dashboard e no preview/página
+    pública.
 - Itens: descrição, quantidade e preço unitário. Subtotal = preço × quantidade;
   total do orçamento = soma dos subtotais. A edição substitui a lista de itens.
   Na criação é exigido ao menos um item; na edição a lista pode vir vazia.

@@ -7,7 +7,7 @@ export interface BudgetServiceOptions {
 }
 
 export interface BudgetService {
-  find(page: number, title: string | null, status: string | null, size?: number): Promise<DefaultResponse<Page<Budget>>>
+  find(page: number, title: string | null, status: string | null, size?: number, paymentStatus?: string | null): Promise<DefaultResponse<Page<Budget>>>
 
   add(budget: Budget): Promise<Budget>
 
@@ -22,18 +22,24 @@ export interface BudgetService {
 
   /** Aprova ou recusa o orçamento pelo token público, sem sessão. */
   decidePublic(token: string, status: 'APPROVED' | 'DENY'): Promise<DefaultResponse<Budget>>
+
+  /** Gera ou reaproveita o link de pagamento Stripe do orçamento. */
+  createPaymentLink(id: string): Promise<DefaultResponse<Budget>>
 }
 
 export default function budgetService({ apiUrl }: BudgetServiceOptions): BudgetService {
   return {
 
-    async find(page: number, title: string | null, status: string | null, size = 10): Promise<DefaultResponse<Page<Budget>>> {
+    async find(page: number, title: string | null, status: string | null, size = 10, paymentStatus?: string | null): Promise<DefaultResponse<Page<Budget>>> {
       let base = `${apiUrl}budgets?page=${page}&size=${size}`
       if (title != null && title != '') {
         base += `&title=${title}`
       }
       if (status != null && status != '') {
         base += `&status=${status}`
+      }
+      if (paymentStatus != null && paymentStatus != '') {
+        base += `&paymentStatus=${paymentStatus}`
       }
       return await apiFetch(base, {
         headers: {
@@ -90,6 +96,15 @@ export default function budgetService({ apiUrl }: BudgetServiceOptions): BudgetS
       return await apiFetch(`${apiUrl}budgets/public/${token}/decision`, {
         method: 'POST',
         body: { status }
+      })
+    },
+
+    async createPaymentLink(id: string): Promise<DefaultResponse<Budget>> {
+      return await apiFetch(`${apiUrl}budgets/${id}/payment-link`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'POST'
       })
     }
   }

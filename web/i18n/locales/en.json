@@ -225,7 +225,9 @@
     "pdfError": "Could not generate the PDF.",
     "whatsMessage": "Here is the budget \"{title}\" totaling {total}.",
     "whatsApprovalLink": "Online approval",
+    "whatsPaymentLink": "Payment link",
     "approvalLink": "Online approval:",
+    "paymentLink": "Payment link:",
     "approvalLinkTitle": "Online approval",
     "approvalLinkHint": "Share this link with the client so they can approve or decline the budget.",
     "copyApprovalLink": "Copy link",
@@ -260,6 +262,41 @@
     "approvedNotice": "This budget has already been approved.",
     "deniedNotice": "This budget has been declined.",
     "closedNotice": "This budget is no longer open for approval. Contact the person responsible."
+  },
+  "payment": {
+    "title": "Payment",
+    "column": "Payment",
+    "filter": "Payment status",
+    "filterAll": "All payments",
+    "hint": "Generate a Stripe link so the client can pay online. The status updates automatically after payment.",
+    "generateLink": "Generate payment link",
+    "regenerateLink": "Generate new link",
+    "linkGenerated": "Payment link generated successfully.",
+    "copyLink": "Copy payment link",
+    "openLink": "Open link",
+    "linkCopied": "Payment link copied to the clipboard.",
+    "paidAtLabel": "Paid at",
+    "paidConfirmation": "Payment confirmed for {total}.",
+    "generateHint": "Available for approved or in-progress budgets with a value greater than zero.",
+    "publicHint": "Pay securely through the Stripe link. After paying, you will return to this page.",
+    "awaitingLink": "The payment link will be sent by the person responsible for the budget.",
+    "linkUnavailable": "The payment link has expired or was canceled. Ask the person responsible for a new link.",
+    "payNow": "Pay now",
+    "refreshStatus": "Refresh status",
+    "refreshError": "Could not refresh the budget.",
+    "status": {
+      "NONE": "No charge",
+      "PENDING": "Payment pending",
+      "PAID": "Paid",
+      "CANCELED": "Canceled",
+      "EXPIRED": "Expired"
+    },
+    "errors": {
+      "notEligible": "This budget cannot receive a payment link right now. Check its status and whether it is already paid.",
+      "invalidTotal": "The budget must have a value greater than zero to generate the link.",
+      "notFound": "Budget not found.",
+      "unavailable": "Payment service is unavailable right now. Please try again shortly."
+    }
   },
   "dash": {
     "generalVision": "Business overview",

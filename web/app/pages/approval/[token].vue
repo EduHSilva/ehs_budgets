@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Budget } from '~/utils/types'
+import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
+import type { Budget, PaymentStatus } from '~/utils/types'
 
 const route = useRoute()
 const { $budgetService } = useNuxtApp()
@@ -10,6 +11,7 @@ const budget = ref<Budget | null>(null)
 const loading = ref(true)
 const loadFailed = ref(false)
 const deciding = ref(false)
+const refreshing = ref(false)
 
 try {
   const { data } = await $budgetService.findPublic(token)
@@ -20,6 +22,47 @@ try {
 } finally {
   loading.value = false
 }
+
+async function refreshBudget(silent = true) {
+  if (refreshing.value || loadFailed.value) return
+  refreshing.value = true
+  try {
+    const { data } = await $budgetService.findPublic(token)
+    budget.value = data
+  } catch (e) {
+    console.error(e)
+    if (!silent) {
+      toast.add({
+        title: $t('attention'),
+        description: $t('payment.refreshError'),
+        icon: 'i-lucide-alert-triangle',
+        color: 'error'
+      })
+    }
+  } finally {
+    refreshing.value = false
+  }
+}
+
+function handleFocus() {
+  refreshBudget()
+}
+
+function handleVisibilityChange() {
+  if (document.visibilityState === 'visible') {
+    refreshBudget()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('focus', handleFocus)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', handleFocus)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+})
 
 type BadgeColor = 'warning' | 'info' | 'success' | 'neutral' | 'error'
 
@@ -68,6 +111,30 @@ const decisionNotice = computed(() => {
   if (budget.value?.status === 'DENY') return $t('approval.deniedNotice')
   return $t('approval.closedNotice')
 })
+
+const paymentStatus = computed<PaymentStatus>(() => budget.value?.paymentStatus || 'NONE')
+const isPaid = computed(() => paymentStatus.value === 'PAID')
+const canPay = computed(() =>
+  !!budget.value?.paymentUrl && ['NONE', 'PENDING'].includes(paymentStatus.value)
+)
+const showPaymentSection = computed(() => {
+  const status = budget.value?.status || ''
+  return isPaid.value
+    || paymentStatus.value !== 'NONE'
+    || ['APPROVED', 'WORKING'].includes(status)
+})
+const paidAtLabel = computed(() => {
+  if (!budget.value?.paidAt) return ''
+  const date = new Date(budget.value.paidAt)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date)
+})
+
+function goToPayment() {
+  if (budget.value?.paymentUrl && import.meta.client) {
+    window.location.href = budget.value.paymentUrl
+  }
+}
 
 async function decide(status: 'APPROVED' | 'DENY') {
   deciding.value = true
@@ -199,6 +266,75 @@ async function decide(status: 'APPROVED' | 'DENY') {
           <p class="text-sm">
             {{ decisionNotice }}
           </p>
+        </div>
+      </section>
+
+      <section
+        v-if="showPaymentSection"
+        class="ehs-card mt-4 p-5 md:p-8"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="ehs-section-title">
+                {{ $t('payment.title') }}
+              </h2>
+              <PaymentStatusBadge
+                :status="paymentStatus"
+                :show-none="true"
+              />
+            </div>
+
+            <p
+              v-if="isPaid"
+              class="mt-2 text-sm text-muted"
+            >
+              {{ $t('payment.paidConfirmation', { total: formatCurrency(budget.total ?? subtotal) }) }}
+            </p>
+            <p
+              v-else-if="canPay"
+              class="mt-2 text-sm text-muted"
+            >
+              {{ $t('payment.publicHint') }}
+            </p>
+            <p
+              v-else-if="['CANCELED', 'EXPIRED'].includes(paymentStatus)"
+              class="mt-2 text-sm text-muted"
+            >
+              {{ $t('payment.linkUnavailable') }}
+            </p>
+            <p
+              v-else
+              class="mt-2 text-sm text-muted"
+            >
+              {{ $t('payment.awaitingLink') }}
+            </p>
+
+            <p
+              v-if="isPaid && paidAtLabel"
+              class="mt-1 text-sm font-medium text-success"
+            >
+              {{ $t('payment.paidAtLabel') }}: {{ paidAtLabel }}
+            </p>
+          </div>
+
+          <div class="flex shrink-0 flex-wrap gap-2">
+            <UButton
+              v-if="canPay"
+              icon="i-lucide-credit-card"
+              :label="$t('payment.payNow')"
+              @click="goToPayment"
+            />
+            <UButton
+              v-if="!isPaid"
+              icon="i-lucide-refresh-cw"
+              color="neutral"
+              variant="outline"
+              :label="$t('payment.refreshStatus')"
+              :loading="refreshing"
+              @click="refreshBudget(false)"
+            />
+          </div>
         </div>
       </section>
 

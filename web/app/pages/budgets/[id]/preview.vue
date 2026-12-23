@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import SideBar from '~/components/SideBar.vue'
+import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
+import type { PaymentStatus } from '~/utils/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,6 +14,8 @@ const budget = ref(response.data)
 const approving = ref(false)
 const sending = ref(false)
 const copiedLink = ref(false)
+const copiedPaymentLink = ref(false)
+const generatingPaymentLink = ref(false)
 const exportingPdf = ref(false)
 const sharingWhatsApp = ref(false)
 
@@ -80,6 +84,23 @@ const shouldShowApprove = computed(() =>
 // Enviar = DRAFT -> WAITING. A partir daí o cliente decide pelo link público
 // (e o prestador também pode aprovar aqui).
 const canSend = computed(() => budget.value?.status === 'DRAFT')
+
+const paymentStatus = computed<PaymentStatus>(() => budget.value?.paymentStatus || 'NONE')
+const canGeneratePaymentLink = computed(() =>
+  ['APPROVED', 'WORKING'].includes(budget.value?.status || '')
+  && (budget.value?.total ?? subtotal.value) > 0
+  && paymentStatus.value !== 'PAID'
+)
+const showGeneratePaymentLink = computed(() =>
+  canGeneratePaymentLink.value
+  && (!budget.value?.paymentUrl || ['CANCELED', 'EXPIRED'].includes(paymentStatus.value))
+)
+const paidAtLabel = computed(() => {
+  if (!budget.value?.paidAt) return ''
+  const date = new Date(budget.value.paidAt)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date)
+})
 
 const issuedAt = computed(() => {
   const formatter = new Intl.DateTimeFormat(undefined, {
@@ -186,6 +207,24 @@ async function buildPdf() {
     pdf.setTextColor(0, 0, 0)
   }
 
+  if (budget.value?.paymentUrl) {
+    addPageIfNeeded(14)
+    pdf.setFont('helvetica', 'bold')
+    pdf.setFontSize(10)
+    pdf.text(`${$t('budget.paymentLink')}`, margin, cursorY)
+    cursorY += lineHeight
+
+    pdf.setFont('helvetica', 'normal')
+    pdf.setTextColor(47, 95, 168)
+    const paymentLines = pdf.splitTextToSize(budget.value.paymentUrl, contentWidth)
+    for (const line of paymentLines) {
+      addPageIfNeeded(lineHeight)
+      pdf.textWithLink(line, margin, cursorY, { url: budget.value.paymentUrl })
+      cursorY += lineHeight
+    }
+    pdf.setTextColor(0, 0, 0)
+  }
+
   cursorY += 4
 
   writeWrappedBlock($t('budget.description'), budget.value?.description || '')
@@ -285,8 +324,15 @@ async function handleShareWhatsApp() {
       title: budget.value?.title || '-',
       total: formatCurrency(budget.value?.total ?? subtotal.value)
     })
-    const message = approvalUrl.value
-      ? `${baseMessage}\n\n${$t('budget.whatsApprovalLink')}: ${approvalUrl.value}`
+    const extraLinks: string[] = []
+    if (approvalUrl.value) {
+      extraLinks.push(`${$t('budget.whatsApprovalLink')}: ${approvalUrl.value}`)
+    }
+    if (budget.value?.paymentUrl) {
+      extraLinks.push(`${$t('budget.whatsPaymentLink')}: ${budget.value.paymentUrl}`)
+    }
+    const message = extraLinks.length
+      ? `${baseMessage}\n\n${extraLinks.join('\n')}`
       : baseMessage
 
     if (import.meta.client && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -352,6 +398,65 @@ async function copyApprovalLink(silent = false) {
     }
   } catch (e) {
     console.error(e)
+  }
+}
+
+async function copyPaymentLink(silent = false) {
+  if (!budget.value?.paymentUrl || !import.meta.client) return
+
+  try {
+    await navigator.clipboard.writeText(budget.value.paymentUrl)
+    copiedPaymentLink.value = true
+    setTimeout(() => {
+      copiedPaymentLink.value = false
+    }, 2000)
+
+    if (!silent) {
+      toast.add({
+        title: $t('success'),
+        description: $t('payment.linkCopied'),
+        icon: 'i-lucide-copy',
+        color: 'success'
+      })
+    }
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+async function handleGeneratePaymentLink() {
+  if (!budget.value) return
+
+  generatingPaymentLink.value = true
+  try {
+    const { data } = await $budgetService.createPaymentLink(budgetId)
+    budget.value = { ...budget.value, ...data }
+
+    toast.add({
+      title: $t('success'),
+      description: $t('payment.linkGenerated'),
+      icon: 'i-lucide-credit-card',
+      color: 'success'
+    })
+  } catch (e) {
+    console.error(e)
+    const error = e as { statusCode?: number, status?: number, response?: { status?: number } }
+    const status = error?.statusCode ?? error?.response?.status ?? error?.status
+
+    let description = $t('errors.saveError')
+    if (status === 409) description = $t('payment.errors.notEligible')
+    else if (status === 400) description = $t('payment.errors.invalidTotal')
+    else if (status === 404) description = $t('payment.errors.notFound')
+    else if (status === 502 || status === 503) description = $t('payment.errors.unavailable')
+
+    toast.add({
+      title: $t('attention'),
+      description,
+      icon: 'i-lucide-alert-triangle',
+      color: 'error'
+    })
+  } finally {
+    generatingPaymentLink.value = false
   }
 }
 
@@ -572,6 +677,76 @@ async function handleApprove() {
               :label="copiedLink ? $t('budget.linkCopied') : $t('budget.copyApprovalLink')"
               @click="copyApprovalLink()"
             />
+          </div>
+        </UCard>
+
+        <UCard class="mb-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="ehs-section-title">
+                  {{ $t('payment.title') }}
+                </h2>
+                <PaymentStatusBadge
+                  :status="paymentStatus"
+                  :show-none="true"
+                />
+              </div>
+              <p class="mt-1 text-sm text-muted">
+                {{ $t('payment.hint') }}
+              </p>
+
+              <template v-if="budget?.paymentUrl">
+                <p class="mt-2 break-all text-sm font-medium text-primary">
+                  {{ budget.paymentUrl }}
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <UButton
+                    icon="i-lucide-copy"
+                    size="sm"
+                    color="neutral"
+                    variant="outline"
+                    :label="copiedPaymentLink ? $t('payment.linkCopied') : $t('payment.copyLink')"
+                    @click="copyPaymentLink()"
+                  />
+                  <UButton
+                    icon="i-lucide-external-link"
+                    size="sm"
+                    color="neutral"
+                    variant="outline"
+                    :label="$t('payment.openLink')"
+                    :to="budget.paymentUrl"
+                    target="_blank"
+                  />
+                </div>
+              </template>
+
+              <p
+                v-if="paymentStatus === 'PAID' && paidAtLabel"
+                class="mt-2 text-sm font-medium text-success"
+              >
+                {{ $t('payment.paidAtLabel') }}: {{ paidAtLabel }}
+              </p>
+              <p
+                v-else-if="canGeneratePaymentLink && !budget?.paymentUrl"
+                class="mt-2 text-sm text-muted"
+              >
+                {{ $t('payment.generateHint') }}
+              </p>
+            </div>
+
+            <div
+              v-if="showGeneratePaymentLink"
+              class="flex shrink-0 flex-wrap gap-2"
+            >
+              <UButton
+                icon="i-lucide-credit-card"
+                size="sm"
+                :label="['CANCELED', 'EXPIRED'].includes(paymentStatus) ? $t('payment.regenerateLink') : $t('payment.generateLink')"
+                :loading="generatingPaymentLink"
+                @click="handleGeneratePaymentLink"
+              />
+            </div>
           </div>
         </UCard>
 

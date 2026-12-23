@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { VueDraggableNext as Draggable, type DragChangeEvent } from 'vue-draggable-next'
+import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import type { Budget } from '~/utils/types'
 
 const props = defineProps<{
@@ -111,6 +112,11 @@ function budgetValue(item: Budget) {
             >
               {{ item.validate }}d
             </UBadge>
+            <PaymentStatusBadge
+              v-if="item.paymentStatus && item.paymentStatus !== 'NONE'"
+              :status="item.paymentStatus"
+              size="sm"
+            />
           </div>
         </div>
 

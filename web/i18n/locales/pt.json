@@ -225,7 +225,9 @@
     "pdfError": "Não foi possível gerar o PDF.",
     "whatsMessage": "Segue o orçamento \"{title}\" no valor de {total}.",
     "whatsApprovalLink": "Aprovação online",
+    "whatsPaymentLink": "Link de pagamento",
     "approvalLink": "Aprovação online:",
+    "paymentLink": "Link de pagamento:",
     "approvalLinkTitle": "Aprovação online",
     "approvalLinkHint": "Compartilhe este link com o cliente para aprovar ou recusar o orçamento.",
     "copyApprovalLink": "Copiar link",
@@ -260,6 +262,41 @@
     "approvedNotice": "Este orçamento já foi aprovado.",
     "deniedNotice": "Este orçamento foi recusado.",
     "closedNotice": "Este orçamento não está mais aberto para aprovação. Fale com o responsável."
+  },
+  "payment": {
+    "title": "Pagamento",
+    "column": "Pagamento",
+    "filter": "Status do pagamento",
+    "filterAll": "Todos os pagamentos",
+    "hint": "Gere o link do Stripe para o cliente pagar online. O status é atualizado automaticamente após o pagamento.",
+    "generateLink": "Gerar link de pagamento",
+    "regenerateLink": "Gerar novo link",
+    "linkGenerated": "Link de pagamento gerado com sucesso.",
+    "copyLink": "Copiar link de pagamento",
+    "openLink": "Abrir link",
+    "linkCopied": "Link de pagamento copiado para a área de transferência.",
+    "paidAtLabel": "Pago em",
+    "paidConfirmation": "Pagamento confirmado no valor de {total}.",
+    "generateHint": "Disponível para orçamentos aprovados ou em andamento com valor maior que zero.",
+    "publicHint": "Pague com segurança pelo link do Stripe. Após o pagamento, você volta para esta página.",
+    "awaitingLink": "O link de pagamento será enviado pelo responsável pelo orçamento.",
+    "linkUnavailable": "O link de pagamento expirou ou foi cancelado. Peça um novo link ao responsável.",
+    "payNow": "Pagar agora",
+    "refreshStatus": "Atualizar status",
+    "refreshError": "Não foi possível atualizar o orçamento.",
+    "status": {
+      "NONE": "Sem cobrança",
+      "PENDING": "Aguardando pagamento",
+      "PAID": "Pago",
+      "CANCELED": "Cancelado",
+      "EXPIRED": "Expirado"
+    },
+    "errors": {
+      "notEligible": "Este orçamento não pode receber um link de pagamento agora. Verifique o status e se já foi pago.",
+      "invalidTotal": "O orçamento precisa ter valor maior que zero para gerar o link.",
+      "notFound": "Orçamento não encontrado.",
+      "unavailable": "Serviço de pagamentos indisponível no momento. Tente novamente em instantes."
+    }
   },
   "dash": {
     "generalVision": "Visão geral do seu negócio",

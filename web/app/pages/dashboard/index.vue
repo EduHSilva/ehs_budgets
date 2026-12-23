@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SideBar from '~/components/SideBar.vue'
+import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import ClientModal from '~/components/modais/ClientModal.vue'
 import BudgetModal from '~/components/modais/BudgetModal.vue'
 
@@ -152,12 +153,19 @@ const refreshEvent = () => {
                   </p>
                 </div>
 
-                <UBadge
-                  color="neutral"
-                  variant="subtle"
-                >
-                  {{ formatCurrency(item.total ?? 0) }}
-                </UBadge>
+                <div class="flex flex-col items-end gap-1">
+                  <UBadge
+                    color="neutral"
+                    variant="subtle"
+                  >
+                    {{ formatCurrency(item.total ?? 0) }}
+                  </UBadge>
+                  <PaymentStatusBadge
+                    v-if="item.paymentStatus && item.paymentStatus !== 'NONE'"
+                    :status="item.paymentStatus"
+                    size="sm"
+                  />
+                </div>
               </div>
 
               <p class="mt-2 text-sm text-muted line-clamp-2">

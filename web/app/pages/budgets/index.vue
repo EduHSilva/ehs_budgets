@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, ref } from 'vue'
 import SideBar from '~/components/SideBar.vue'
+import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import { UBadge, UButton } from '#components'
 import BudgetModal from '~/components/modais/BudgetModal.vue'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -9,6 +10,7 @@ type BudgetRow = Budget & { status?: string }
 
 const search = ref('')
 const filter = ref('')
+const paymentFilter = ref('')
 const pagination = ref({
   pageIndex: 0,
   pageSize: 10
@@ -16,7 +18,7 @@ const pagination = ref({
 const { $budgetService } = useNuxtApp()
 const toast = useToast()
 
-const response = await $budgetService.find(pagination.value.pageIndex, null, null, pagination.value.pageSize)
+const response = await $budgetService.find(pagination.value.pageIndex, null, null, pagination.value.pageSize, null)
 const data = ref<BudgetRow[]>(response.data.items || [])
 const totalItems = ref(response.data.total || 0)
 const statusFilter = [
@@ -54,6 +56,15 @@ const statusFilter = [
   }
 ]
 
+const paymentStatusFilter = [
+  { label: $t('payment.filterAll'), id: '' },
+  { label: $t('payment.status.NONE'), id: 'NONE' },
+  { label: $t('payment.status.PENDING'), id: 'PENDING' },
+  { label: $t('payment.status.PAID'), id: 'PAID' },
+  { label: $t('payment.status.CANCELED'), id: 'CANCELED' },
+  { label: $t('payment.status.EXPIRED'), id: 'EXPIRED' }
+]
+
 const modalRef = ref<InstanceType<typeof BudgetModal> | null>(null)
 
 const edit = ref(false)
@@ -64,7 +75,7 @@ function openModal() {
 }
 
 function refresh() {
-  $budgetService.find(pagination.value.pageIndex, search.value, filter.value, pagination.value.pageSize).then((res) => {
+  $budgetService.find(pagination.value.pageIndex, search.value, filter.value, pagination.value.pageSize, paymentFilter.value).then((res) => {
     totalItems.value = res.data.total ?? 0
     data.value = res.data.items
   })
@@ -125,6 +136,7 @@ function setStatusFilter(statusId: string) {
 function clearFilters() {
   search.value = ''
   filter.value = ''
+  paymentFilter.value = ''
   applyFilters()
 }
 
@@ -165,6 +177,16 @@ const columns: ColumnDef<BudgetRow>[] = [
         () => statusLabel(rawStatus)
       )
     }
+  },
+  {
+    id: 'paymentStatus',
+    header: $t('payment.column'),
+    cell: ({ row }) =>
+      h(PaymentStatusBadge, {
+        status: row.original.paymentStatus,
+        showNone: true,
+        size: 'sm'
+      })
   },
   { accessorKey: 'observations', header: $t('budget.observations') },
   {
@@ -293,7 +315,7 @@ function deleteBudget(id: string) {
       </UPageGrid>
 
       <UCard class="mb-6">
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid gap-4 md:grid-cols-3">
           <UInput
             v-model="search"
             icon="i-lucide-search"
@@ -305,6 +327,14 @@ function deleteBudget(id: string) {
             icon="i-lucide-filter"
             :placeholder="$t('budget.filter')"
             :items="statusFilter"
+            value-key="id"
+            @change="applyFilters"
+          />
+          <USelectMenu
+            v-model="paymentFilter"
+            icon="i-lucide-credit-card"
+            :placeholder="$t('payment.filter')"
+            :items="paymentStatusFilter"
             value-key="id"
             @change="applyFilters"
           />
@@ -368,8 +398,13 @@ function deleteBudget(id: string) {
             <p class="mt-2 line-clamp-2 text-sm text-muted">
               {{ budgetRow.description }}
             </p>
-            <div class="mt-2 text-sm font-medium">
-              {{ formatCurrency(budgetRow.total ?? 0) }}
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium">
+              <span>{{ formatCurrency(budgetRow.total ?? 0) }}</span>
+              <PaymentStatusBadge
+                :status="budgetRow.paymentStatus"
+                :show-none="true"
+                size="sm"
+              />
             </div>
             <div class="mt-3 flex justify-end gap-2">
               <UButton
