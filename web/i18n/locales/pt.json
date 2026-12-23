@@ -15,7 +15,8 @@
   "or": "ou",
   "common": {
     "refresh": "Atualizar",
-    "clearFilters": "Limpar filtros"
+    "clearFilters": "Limpar filtros",
+    "confirmDelete": "Excluir"
   },
   "auth": {
     "google": "Google",
@@ -149,6 +150,8 @@
     "created": "Cliente salvo com sucesso",
     "updated": "Cliente atualizado com sucesso",
     "deleted": "Cliente removido com sucesso",
+    "deleteTitle": "Excluir cliente",
+    "deleteDescription": "Tem certeza de que deseja excluir este cliente? Essa ação não pode ser desfeita.",
     "name": "Nome",
     "email": "Email",
     "phone": "Telefone",
@@ -177,6 +180,8 @@
     "created": "Profissional salvo com sucesso",
     "updated": "Profissional atualizado com sucesso",
     "deleted": "Profissional removido com sucesso",
+    "deleteTitle": "Excluir profissional",
+    "deleteDescription": "Tem certeza de que deseja excluir este profissional? Essa ação não pode ser desfeita.",
     "new": "Novo profissional",
     "edit": "Editar profissional",
     "name": "Nome",
@@ -275,6 +280,8 @@
     "created": "Orçamento salvo com sucesso",
     "updated": "Orçamento atualizado com sucesso",
     "deletedSuccess": "Orçamento removido com sucesso",
+    "deleteTitle": "Excluir orçamento",
+    "deleteDescription": "Tem certeza de que deseja excluir este orçamento? Essa ação não pode ser desfeita.",
     "form": {
       "titlePlaceholder": "Título do orçamento",
       "descriptionPlaceholder": "Descrição do projeto/serviço",

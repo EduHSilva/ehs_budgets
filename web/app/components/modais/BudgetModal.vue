@@ -86,7 +86,6 @@ defineExpose({
     v-model:open="open"
     prevent-close
     class="max-w-5xl"
-    fullscreen
     :title="mode === 'edit' ? $t('budget.edit') : $t('budget.new')"
   >
     <template #body>

@@ -561,15 +561,6 @@ async function handleApprove() {
             @click="handleSend"
           />
           <UButton
-            v-if="approvalUrl"
-            icon="i-lucide-link"
-            color="neutral"
-            variant="outline"
-            size="sm"
-            :label="copiedLink ? $t('budget.linkCopied') : $t('budget.copyApprovalLink')"
-            @click="copyApprovalLink()"
-          />
-          <UButton
             icon="i-lucide-file-down"
             size="sm"
             :label="$t('budget.generatePdf')"

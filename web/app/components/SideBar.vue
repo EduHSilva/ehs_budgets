@@ -42,8 +42,7 @@ const items: NavigationMenuItem[][] = [[{
   to: '/reminders',
   icon: 'i-lucide-bell-dot',
   active: props.active?.includes('reminders')
-},
-{
+}], [{
   label: $t('account'),
   to: '/settings/account',
   icon: 'i-lucide-circle-user',
@@ -55,7 +54,7 @@ const items: NavigationMenuItem[][] = [[{
 const navUi = {
   label: 'text-sidebar-muted',
   item: 'mb-0.5',
-  link: 'h-10 px-3 text-[13.5px] text-sidebar-muted hover:text-sidebar-text hover:before:bg-white/6 data-[active=true]:ehs-nav-active data-[active=true]:text-sidebar-text',
+  link: 'h-10 px-3 text-[13.5px] text-sidebar-muted hover:text-sidebar-text hover:before:bg-white/6 data-[active=true]:text-sidebar-text',
   linkLeadingIcon: 'size-[18px] text-sidebar-muted group-hover:text-sidebar-text group-data-[state=open]:text-sidebar-text',
   linkTrailingBadge: '!ring-0 !bg-white/10 !text-sidebar-muted',
   linkTrailingIcon: 'text-sidebar-muted',

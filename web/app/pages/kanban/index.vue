@@ -168,7 +168,7 @@ const refreshEvent = () => {
         </div>
       </div>
 
-      <UPageGrid class="mb-5">
+      <UPageGrid class="mb-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <UPageCard
           :title="$t('kanban.totalCards')"
           :description="`${totalCards} ${$t('kanban.items')}`"

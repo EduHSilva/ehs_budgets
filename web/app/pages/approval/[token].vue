@@ -13,14 +13,16 @@ const loadFailed = ref(false)
 const deciding = ref(false)
 const refreshing = ref(false)
 
-try {
-  const { data } = await $budgetService.findPublic(token)
-  budget.value = data
-} catch (e) {
-  console.error(e)
-  loadFailed.value = true
-} finally {
-  loading.value = false
+async function loadBudget() {
+  try {
+    const { data } = await $budgetService.findPublic(token)
+    budget.value = data
+  } catch (e) {
+    console.error(e)
+    loadFailed.value = true
+  } finally {
+    loading.value = false
+  }
 }
 
 async function refreshBudget(silent = true) {
@@ -55,6 +57,7 @@ function handleVisibilityChange() {
 }
 
 onMounted(() => {
+  loadBudget()
   window.addEventListener('focus', handleFocus)
   document.addEventListener('visibilitychange', handleVisibilityChange)
 })

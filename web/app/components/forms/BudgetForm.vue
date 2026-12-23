@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import type { Budget, Client } from '~/utils/types'
+import type { Budget } from '~/utils/types'
 
 const props = defineProps<{
   budget: Budget | null
@@ -15,16 +15,22 @@ const emit = defineEmits<{
 
 const { $clientService } = useNuxtApp()
 
-const response = await $clientService.find(0, null, null, 100)
+const loadingClients = ref(true)
+const items = ref<{ label: string, id?: string }[]>([])
 
-const clientsRaw = ref<Client[]>(response.data.items || [])
-
-const items = ref(
-  clientsRaw.value.map((client: Client) => ({
-    label: client.name,
-    id: client.id
-  }))
-)
+onMounted(async () => {
+  try {
+    const response = await $clientService.find(0, null, null, 100)
+    items.value = (response.data.items || []).map(client => ({
+      label: client.name,
+      id: client.id
+    }))
+  } catch (e) {
+    console.error(e)
+  } finally {
+    loadingClients.value = false
+  }
+})
 
 const schema = z.object({
   title: z.string().min(1, { message: $t('errors.required') }),
@@ -122,12 +128,13 @@ function onSubmit(event: FormSubmitEvent<Schema>) {
           :items="items"
           value-key="id"
           class="w-full"
+          :loading="loadingClients"
           :disabled="mode === 'edit'"
         />
       </UFormField>
 
       <UFormField
-        :label="$t('budget.validate') + ' (d) '"
+        :label="`${$t('budget.validate')} (${$t('budget.validForDays')})`"
         name="validate"
       >
         <UInput
@@ -151,7 +158,7 @@ function onSubmit(event: FormSubmitEvent<Schema>) {
       />
     </UFormField>
 
-    <div class="space-y-4 border p-4 rounded-md">
+    <div class="ehs-card-soft space-y-4 p-4">
       <h3 class="text-lg font-semibold">
         {{ $t('budget.items') }}
       </h3>

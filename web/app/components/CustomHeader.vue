@@ -23,6 +23,7 @@ watch(() => route.fullPath, () => {
 const navigation = computed(() => [
   { label: $t('dashboard'), to: '/dashboard', icon: 'i-lucide-house' },
   { label: $t('clients'), to: '/clients', icon: 'i-lucide-users' },
+  { label: $t('workers'), to: '/workers', icon: 'i-lucide-hard-hat' },
   { label: $t('budgets'), to: '/budgets', icon: 'i-lucide-notebook' },
   { label: $t('kanban.title'), to: '/kanban', icon: 'i-lucide-kanban' },
   { label: $t('reminders'), to: '/reminders', icon: 'i-lucide-bell-dot' },
@@ -77,6 +78,7 @@ const isActive = path => route.path === path || route.path.startsWith(`${path}/`
             :variant="locale === 'pt' ? 'solid' : 'ghost'"
             color="neutral"
             label="PT"
+            :aria-pressed="locale === 'pt'"
             @click="setLocale('pt')"
           />
           <UButton
@@ -84,6 +86,7 @@ const isActive = path => route.path === path || route.path.startsWith(`${path}/`
             :variant="locale === 'en' ? 'solid' : 'ghost'"
             color="neutral"
             label="EN"
+            :aria-pressed="locale === 'en'"
             @click="setLocale('en')"
           />
         </div>
@@ -152,6 +155,7 @@ const isActive = path => route.path === path || route.path.startsWith(`${path}/`
               :variant="locale === 'pt' ? 'solid' : 'ghost'"
               color="neutral"
               label="PT"
+              :aria-pressed="locale === 'pt'"
               @click="setLocale('pt')"
             />
             <UButton
@@ -159,6 +163,7 @@ const isActive = path => route.path === path || route.path.startsWith(`${path}/`
               :variant="locale === 'en' ? 'solid' : 'ghost'"
               color="neutral"
               label="EN"
+              :aria-pressed="locale === 'en'"
               @click="setLocale('en')"
             />
           </div>

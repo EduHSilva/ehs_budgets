@@ -82,7 +82,9 @@
   --ui-ehs-shadow-pop: 0 24px 60px -28px rgba(32, 28, 18, .45);
 
   /* Nuxt UI: neutros quentes no lugar do cinza do framework. */
-  --ui-radius: 0.625rem;
+  /* Nuxt UI multiplica o raio base por 0.5/1/1.5/2/3/4.
+     Com 0.25rem: botões/inputs 6px, cards (rounded-2xl) 16px, modais 8px. */
+  --ui-radius: 0.25rem;
   --ui-container: 80rem;
   --ui-text-dimmed: var(--ui-ehs-text-subtle);
   --ui-text-muted: var(--ui-ehs-text-muted);
@@ -162,7 +164,7 @@ h3 { letter-spacing: -0.015em }
    Componentes — mesma linguagem do ehs_study, com accent azul.
    ============================================================ */
 @layer components {
-  /* Botões e inputs com 40px de altura (o raio vem de --ui-radius = 10px).
+  /* Botões e inputs com 40px de altura (o raio vem de --ui-radius = 6px nos botões).
      O CheckboxRoot também usa data-slot="base", mas é um controle quadrado:
      fica fora da regra para não virar uma caixa de 40px. */
   button[data-slot="base"]:not([role="checkbox"]),
@@ -181,7 +183,7 @@ h3 { letter-spacing: -0.015em }
   .ehs-card-soft {
     background: color-mix(in srgb, var(--ui-ehs-surface-2) 55%, var(--ui-ehs-surface));
     border: 1px solid var(--ui-ehs-border);
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
   .ehs-tag {
@@ -268,20 +270,11 @@ h3 { letter-spacing: -0.015em }
     border-right: 1px solid rgb(255 255 255 / 0.05);
   }
 
-  .ehs-nav-active {
+  /* Item ativo da sidebar (data-active vem do UNavigationMenu):
+     gradiente suave + barra de accent à esquerda. */
+  .ehs-sidebar [data-active="true"] {
     background: linear-gradient(90deg, color-mix(in srgb, var(--ui-ehs-sidebar-accent) 20%, transparent), color-mix(in srgb, var(--ui-ehs-sidebar-accent) 6%, transparent));
     box-shadow: inset 2px 0 0 var(--ui-ehs-sidebar-accent);
-    color: #FFFFFF;
-  }
-
-  .ehs-nav-item {
-    color: var(--ui-ehs-sidebar-muted);
-    border-radius: 10px;
-    transition: background .15s, color .15s;
-  }
-
-  .ehs-nav-item:hover {
-    background: rgb(255 255 255 / 0.06);
     color: #FFFFFF;
   }
 
