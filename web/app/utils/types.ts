@@ -40,6 +40,17 @@ export type Client = {
   observations?: string
 }
 
+export type WorkerType = 'FUNCIONARIO' | 'AJUDANTE' | 'TERCEIRO'
+
+export type Worker = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  cpf: string
+  type: WorkerType
+}
+
 export type Item = {
   id?: string
   name: string
