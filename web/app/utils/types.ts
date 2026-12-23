@@ -48,6 +48,8 @@ export type Item = {
   price: number
 }
 
+export type PaymentStatus = 'NONE' | 'PENDING' | 'PAID' | 'CANCELED' | 'EXPIRED'
+
 export type Budget = {
   id?: string
   title: string
@@ -62,6 +64,10 @@ export type Budget = {
   observations?: string
   total?: number
   kanbanOrder?: number
+  paymentUrl?: string | null
+  paymentStatus?: PaymentStatus
+  paymentLinkId?: string | null
+  paidAt?: string | null
 }
 
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH'
