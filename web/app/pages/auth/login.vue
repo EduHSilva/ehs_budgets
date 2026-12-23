@@ -148,78 +148,108 @@ async function login(email: string | null, password: string | null, tokenGmail: 
 </script>
 
 <template>
-  <div class="mx-auto grid min-h-[calc(100vh-12rem)] w-full max-w-6xl items-center gap-6 px-4 py-8 lg:grid-cols-2">
-    <UCard class="ehs-card order-2 lg:order-1">
-      <template #header>
-        <h2 class="ehs-section-title !text-[22px]">
+  <div class="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-6 lg:py-14">
+    <section class="ehs-auth-panel hidden rounded-2xl p-8 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-between">
+      <div class="flex items-center gap-2.5 text-sm font-semibold text-white/90">
+        <span class="ehs-brand-icon flex size-8 items-center justify-center rounded-lg">
+          <UIcon
+            name="i-lucide-shield-check"
+            class="size-4"
+          />
+        </span>
+        EHS Solutions
+      </div>
+
+      <div class="my-10">
+        <h2 class="font-heading text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.02em] text-white">
           {{ $t('auth.loginPanelTitle') }}
         </h2>
-      </template>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-white/70">
+          {{ $t('auth.loginPanelDescription') }}
+        </p>
 
-      <p class="text-sm text-muted">
-        {{ $t('auth.loginPanelDescription') }}
-      </p>
-
-      <div class="mt-4 space-y-3">
-        <div class="ehs-card-soft p-3">
-          <p class="text-sm font-medium">
-            {{ $t('auth.panelPointOneTitle') }}
-          </p>
-          <p class="mt-1 text-sm text-muted">
-            {{ $t('auth.panelPointOneDescription') }}
-          </p>
-        </div>
-        <div class="ehs-card-soft p-3">
-          <p class="text-sm font-medium">
-            {{ $t('auth.panelPointTwoTitle') }}
-          </p>
-          <p class="mt-1 text-sm text-muted">
-            {{ $t('auth.panelPointTwoDescription') }}
-          </p>
-        </div>
-        <div class="ehs-card-soft p-3">
-          <p class="text-sm font-medium">
-            {{ $t('auth.panelPointThreeTitle') }}
-          </p>
-          <p class="mt-1 text-sm text-muted">
-            {{ $t('auth.panelPointThreeDescription') }}
-          </p>
-        </div>
+        <ul class="mt-8 space-y-4">
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[11px] font-semibold text-white/80">
+              01
+            </span>
+            <div>
+              <p class="text-sm font-medium text-white">
+                {{ $t('auth.panelPointOneTitle') }}
+              </p>
+              <p class="mt-0.5 text-sm leading-relaxed text-white/60">
+                {{ $t('auth.panelPointOneDescription') }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[11px] font-semibold text-white/80">
+              02
+            </span>
+            <div>
+              <p class="text-sm font-medium text-white">
+                {{ $t('auth.panelPointTwoTitle') }}
+              </p>
+              <p class="mt-0.5 text-sm leading-relaxed text-white/60">
+                {{ $t('auth.panelPointTwoDescription') }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[11px] font-semibold text-white/80">
+              03
+            </span>
+            <div>
+              <p class="text-sm font-medium text-white">
+                {{ $t('auth.panelPointThreeTitle') }}
+              </p>
+              <p class="mt-0.5 text-sm leading-relaxed text-white/60">
+                {{ $t('auth.panelPointThreeDescription') }}
+              </p>
+            </div>
+          </li>
+        </ul>
       </div>
-    </UCard>
 
-    <UPageCard class="order-1 w-full max-w-md justify-self-center border-default lg:order-2">
-      <UAuthForm
-        :schema="schema"
-        :fields="fields"
-        :providers="providers"
-        :title="$t('login')"
-        :description="$t('auth.loginSubtitle')"
-        :submit="{ label: $t('login') }"
-        :separator="providers.length ? $t('or') : undefined"
-        icon="i-lucide-lock"
-        @submit="onSubmit"
-      >
-        <template #description>
-          {{ $t('dontHaveAccount') }}
-          <ULink
-            to="/auth/register"
-            class="text-primary font-medium"
-          >
-            {{ $t('register') }}
-          </ULink>
-        </template>
+      <p class="text-xs text-white/35">
+        Orçamentos • EHS Solutions
+      </p>
+    </section>
 
-        <template #password-hint>
-          <a
-            href="/user/reset-password"
-            class="text-primary font-medium"
-            tabindex="-1"
-          >
-            {{ $t('forgotPassword') }}
-          </a>
-        </template>
-      </UAuthForm>
-    </UPageCard>
+    <section class="mx-auto w-full max-w-md">
+      <div class="ehs-card p-6 md:p-8">
+        <UAuthForm
+          :schema="schema"
+          :fields="fields"
+          :providers="providers"
+          :title="$t('login')"
+          :description="$t('auth.loginSubtitle')"
+          :submit="{ label: $t('login'), block: true }"
+          :separator="providers.length ? $t('or') : undefined"
+          icon="i-lucide-lock"
+          @submit="onSubmit"
+        >
+          <template #description>
+            {{ $t('dontHaveAccount') }}
+            <ULink
+              to="/auth/register"
+              class="font-medium text-primary"
+            >
+              {{ $t('register') }}
+            </ULink>
+          </template>
+
+          <template #password-hint>
+            <a
+              href="/user/reset-password"
+              class="font-medium text-primary"
+              tabindex="-1"
+            >
+              {{ $t('forgotPassword') }}
+            </a>
+          </template>
+        </UAuthForm>
+      </div>
+    </section>
   </div>
 </template>

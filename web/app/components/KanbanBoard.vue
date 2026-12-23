@@ -38,27 +38,27 @@ function budgetValue(item: Budget) {
 
 <template>
   <div
-    class="ehs-card flex h-[calc(100vh-16rem)] min-h-[34rem] flex-col"
+    class="ehs-card flex min-h-[26rem] flex-col xl:h-[calc(100dvh-19rem)]"
     :class="[
       colorMap[color].border,
       colorMap[color].ring,
       'ring-1'
     ]"
   >
-    <div class="border-b border-default px-4 py-3">
-      <div class="flex items-center gap-2">
+    <div class="border-b border-default px-4 py-4">
+      <div class="flex items-center gap-2.5">
         <span
-          class="h-2.5 w-2.5 rounded-full"
+          class="size-2.5 rounded-full"
           :class="colorMap[color].dot"
         />
-        <h3 class="ehs-section-title">
+        <h3 class="font-heading text-[17px] font-semibold">
           {{ props.title }}
         </h3>
-        <span class="ml-auto text-sm text-muted">
+        <span class="ml-auto rounded-full border border-default bg-[var(--ui-ehs-surface-2)] px-2 py-0.5 text-xs font-medium tabular-nums text-muted">
           {{ props.list.length }}
         </span>
       </div>
-      <p class="mt-1 text-sm text-muted">
+      <p class="mt-1.5 text-sm leading-relaxed text-muted">
         {{ props.description }}
       </p>
     </div>
@@ -76,10 +76,10 @@ function budgetValue(item: Budget) {
         <div
           v-for="item in list"
           :key="item.id"
-          class="cursor-grab rounded-xl border border-default bg-default p-3 shadow-[0_1px_2px_rgba(38,34,28,.05)] transition hover:-translate-y-0.5 hover:border-[var(--ui-ehs-border-strong)] hover:shadow-[var(--ui-ehs-shadow-card)] active:cursor-grabbing"
+          class="cursor-grab rounded-xl border border-default bg-[var(--ui-ehs-surface)] p-3.5 shadow-[0_1px_2px_rgba(38,34,28,.05)] transition hover:-translate-y-0.5 hover:border-[var(--ui-ehs-border-strong)] hover:shadow-[var(--ui-ehs-shadow-card)] active:cursor-grabbing"
         >
           <div class="flex items-start justify-between gap-2">
-            <h4 class="text-sm font-semibold leading-5">
+            <h4 class="text-sm font-semibold leading-snug">
               {{ item.title }}
             </h4>
             <UBadge
@@ -131,7 +131,7 @@ function budgetValue(item: Budget) {
       </Draggable>
     </ClientOnly>
 
-    <div class="border-t border-default px-4 py-2 text-xs text-muted">
+    <div class="border-t border-default px-4 py-2.5 text-xs text-muted">
       {{ $t('kanban.dragHint') }}
     </div>
   </div>

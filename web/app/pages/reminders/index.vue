@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import SideBar from '~/components/SideBar.vue'
+import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import type { Client, Task, TaskPriority } from '~/utils/types'
+
+definePageMeta({ layout: 'app' })
 
 type ReminderStatus = 'TODAY' | 'PENDING' | 'DONE'
 type StatusFilterValue = 'ALL' | ReminderStatus
@@ -452,19 +454,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex min-h-screen overflow-hidden">
-    <SideBar active="reminders" />
-
-    <div class="flex-1 min-w-0 p-4 md:p-8 md:pr-10">
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="ehs-page-title">
-            {{ $t('reminders') }}
-          </h1>
-          <p class="mt-1.5 max-w-2xl text-sm text-muted">
-            {{ $t('reminder.manage') }}
-          </p>
-        </div>
+  <div>
+    <PageHeader
+      :title="$t('reminders')"
+      :description="$t('reminder.manage')"
+    >
+      <template #actions>
         <UBadge
           color="neutral"
           variant="subtle"
@@ -472,214 +467,239 @@ onMounted(async () => {
         >
           {{ filteredTasks.length }} {{ $t('reminder.items') }}
         </UBadge>
-      </div>
+      </template>
+    </PageHeader>
 
-      <UPageGrid class="mb-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <UPageCard
-          :title="$t('reminder.todayCard')"
-          :description="`${summary.today} ${$t('reminder.items')}`"
-          icon="i-lucide-calendar-days"
-        />
-        <UPageCard
-          :title="$t('reminder.pendingCard')"
-          :description="`${summary.pending} ${$t('reminder.items')}`"
-          icon="i-lucide-bell-dot"
-        />
-        <UPageCard
-          :title="$t('reminder.doneCard')"
-          :description="`${summary.done} ${$t('reminder.items')}`"
-          icon="i-lucide-check-check"
-        />
-      </UPageGrid>
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <StatCard
+        :label="$t('reminder.todayCard')"
+        :value="`${summary.today} ${$t('reminder.items')}`"
+        icon="i-lucide-calendar-days"
+        tone="warning"
+      />
+      <StatCard
+        :label="$t('reminder.pendingCard')"
+        :value="`${summary.pending} ${$t('reminder.items')}`"
+        icon="i-lucide-bell-dot"
+        tone="primary"
+      />
+      <StatCard
+        :label="$t('reminder.doneCard')"
+        :value="`${summary.done} ${$t('reminder.items')}`"
+        icon="i-lucide-check-check"
+        tone="success"
+      />
+    </div>
 
-      <div class="grid gap-6 lg:grid-cols-3">
-        <UCard class="lg:col-span-2">
-          <template #header>
-            <div class="flex flex-col gap-3 md:flex-row md:items-center">
-              <UInput
-                v-model="search"
-                icon="i-lucide-search"
-                :placeholder="$t('reminder.searchPlaceholder')"
-                class="flex-1"
-              />
-              <USelectMenu
-                v-model="statusFilter"
-                value-key="value"
-                :items="statusItems"
-                :placeholder="$t('reminder.filterPlaceholder')"
-                class="md:w-48"
-              />
-              <UButton
-                icon="i-lucide-refresh-cw"
-                color="neutral"
-                variant="outline"
-                :label="$t('common.refresh')"
-                :loading="loading"
-                @click="reload"
-              />
-            </div>
-          </template>
-
-          <div class="space-y-3">
-            <div
-              v-if="loading && !tasks.length"
-              class="flex justify-center py-6"
-            >
-              <UIcon
-                name="i-lucide-loader-circle"
-                class="size-5 animate-spin text-muted"
-              />
-            </div>
-
-            <UAlert
-              v-else-if="!filteredTasks.length"
-              icon="i-lucide-info"
-              :title="$t('reminder.emptyTitle')"
-              :description="$t('reminder.emptyDescription')"
-              color="neutral"
-              variant="subtle"
+    <div class="grid gap-6 lg:grid-cols-3">
+      <UCard class="lg:col-span-2">
+        <template #header>
+          <div class="flex flex-col gap-3 md:flex-row md:items-center">
+            <UInput
+              v-model="search"
+              icon="i-lucide-search"
+              :placeholder="$t('reminder.searchPlaceholder')"
+              class="flex-1"
             />
+            <USelectMenu
+              v-model="statusFilter"
+              value-key="value"
+              :items="statusItems"
+              :placeholder="$t('reminder.filterPlaceholder')"
+              class="md:w-48"
+            />
+            <UButton
+              icon="i-lucide-refresh-cw"
+              color="neutral"
+              variant="outline"
+              :aria-label="$t('common.refresh')"
+              :loading="loading"
+              @click="reload"
+            />
+          </div>
+        </template>
 
-            <div
-              v-for="task in filteredTasks"
-              :key="task.id"
-              class="rounded-lg border border-default p-4"
-            >
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="space-y-2">
-                  <h3 class="font-semibold text-base">
+        <div class="space-y-3">
+          <div
+            v-if="loading && !tasks.length"
+            class="flex justify-center py-8"
+          >
+            <UIcon
+              name="i-lucide-loader-circle"
+              class="size-5 animate-spin text-muted"
+            />
+          </div>
+
+          <div
+            v-else-if="!filteredTasks.length"
+            class="ehs-empty flex flex-col items-center gap-1 px-4 py-10 text-center"
+          >
+            <UIcon
+              name="i-lucide-bell-off"
+              class="mb-1 size-5 text-muted"
+            />
+            <p class="font-medium text-default">
+              {{ $t('reminder.emptyTitle') }}
+            </p>
+            <p class="text-sm">
+              {{ $t('reminder.emptyDescription') }}
+            </p>
+          </div>
+
+          <div
+            v-for="task in filteredTasks"
+            :key="task.id"
+            class="ehs-card-soft p-4 transition-colors"
+            :class="derivedStatus(task) === 'DONE' ? 'opacity-75' : ''"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3
+                    class="font-heading text-[17px] font-semibold leading-snug"
+                    :class="derivedStatus(task) === 'DONE' ? 'text-muted line-through' : 'text-default'"
+                  >
                     {{ task.title }}
                   </h3>
-                  <div class="flex flex-wrap gap-2">
-                    <UBadge
-                      v-if="clientName(task.clientId)"
-                      color="neutral"
-                      variant="subtle"
-                    >
-                      {{ clientName(task.clientId) }}
-                    </UBadge>
-                    <UBadge
-                      color="neutral"
-                      variant="subtle"
-                    >
-                      {{ formatDate(task.startDate) }} · {{ formatTime(task.startDate) }}
-                    </UBadge>
-                    <UBadge
-                      :color="priorityColor(task.priority)"
-                      variant="subtle"
-                    >
-                      {{ $t('reminder.priorityLabel') }} {{ priorityLabel(task.priority) }}
-                    </UBadge>
-                    <UBadge
-                      :color="statusColor(derivedStatus(task))"
-                      variant="subtle"
-                    >
-                      {{ statusLabel(derivedStatus(task)) }}
-                    </UBadge>
-                  </div>
-                  <p
-                    v-if="task.details"
-                    class="text-sm text-muted"
+                  <UBadge
+                    :color="statusColor(derivedStatus(task))"
+                    variant="subtle"
+                    size="sm"
                   >
-                    {{ task.details }}
-                  </p>
+                    {{ statusLabel(derivedStatus(task)) }}
+                  </UBadge>
+                  <UBadge
+                    :color="priorityColor(task.priority)"
+                    variant="subtle"
+                    size="sm"
+                  >
+                    {{ $t('reminder.priorityLabel') }} {{ priorityLabel(task.priority) }}
+                  </UBadge>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                  <UButton
-                    v-if="derivedStatus(task) !== 'DONE'"
-                    icon="i-lucide-check"
-                    :label="$t('reminder.complete')"
-                    size="sm"
-                    color="primary"
-                    variant="soft"
-                    :loading="busyId === task.id"
-                    :disabled="busyId !== null && busyId !== task.id"
-                    @click="completeTask(task)"
-                  />
-                  <UButton
-                    icon="i-lucide-pencil"
-                    size="sm"
-                    color="neutral"
-                    variant="ghost"
-                    :aria-label="$t('edit')"
-                    @click="startEdit(task)"
-                  />
-                  <UButton
-                    icon="i-lucide-trash"
-                    size="sm"
-                    color="error"
-                    variant="ghost"
-                    :aria-label="$t('delete')"
-                    @click="askDelete(task)"
-                  />
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                  <span class="inline-flex items-center gap-1.5">
+                    <UIcon
+                      name="i-lucide-calendar-days"
+                      class="size-3.5"
+                    />
+                    {{ formatDate(task.startDate) }} · {{ formatTime(task.startDate) }}
+                  </span>
+                  <span
+                    v-if="clientName(task.clientId)"
+                    class="inline-flex items-center gap-1.5"
+                  >
+                    <UIcon
+                      name="i-lucide-user"
+                      class="size-3.5"
+                    />
+                    {{ clientName(task.clientId) }}
+                  </span>
                 </div>
+
+                <p
+                  v-if="task.details"
+                  class="text-sm leading-relaxed text-muted"
+                >
+                  {{ task.details }}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <UButton
+                  v-if="derivedStatus(task) !== 'DONE'"
+                  icon="i-lucide-check"
+                  :label="$t('reminder.complete')"
+                  size="sm"
+                  color="primary"
+                  variant="soft"
+                  :loading="busyId === task.id"
+                  :disabled="busyId !== null && busyId !== task.id"
+                  @click="completeTask(task)"
+                />
+                <UButton
+                  icon="i-lucide-pencil"
+                  size="sm"
+                  color="neutral"
+                  variant="ghost"
+                  :aria-label="$t('edit')"
+                  @click="startEdit(task)"
+                />
+                <UButton
+                  icon="i-lucide-trash"
+                  size="sm"
+                  color="error"
+                  variant="ghost"
+                  :aria-label="$t('delete')"
+                  @click="askDelete(task)"
+                />
               </div>
             </div>
           </div>
-        </UCard>
+        </div>
+      </UCard>
 
-        <UCard>
-          <template #header>
-            <div>
-              <h2 class="ehs-section-title">
-                {{ isEditing ? $t('reminder.editTitle') : $t('newReminder') }}
-              </h2>
-              <p class="text-sm text-muted">
-                {{ $t('reminder.formHint') }}
-              </p>
-            </div>
-          </template>
+      <UCard class="self-start lg:sticky lg:top-24">
+        <template #header>
+          <div>
+            <h2 class="ehs-section-title">
+              {{ isEditing ? $t('reminder.editTitle') : $t('newReminder') }}
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+              {{ $t('reminder.formHint') }}
+            </p>
+          </div>
+        </template>
 
-          <div class="space-y-3">
+        <div class="space-y-4">
+          <UInput
+            v-model="form.title"
+            :label="$t('budget.title')"
+            :placeholder="$t('reminder.titlePlaceholder')"
+            maxlength="255"
+          />
+          <USelectMenu
+            v-model="form.clientId"
+            value-key="value"
+            :items="clientItems"
+            :label="$t('budget.client')"
+            :placeholder="$t('reminder.selectPlaceholder')"
+          />
+          <div class="grid gap-3 sm:grid-cols-2">
             <UInput
-              v-model="form.title"
-              :label="$t('budget.title')"
-              :placeholder="$t('reminder.titlePlaceholder')"
-              maxlength="255"
+              v-model="form.date"
+              :label="$t('reminder.dateLabel')"
+              type="date"
             />
-            <USelectMenu
-              v-model="form.clientId"
-              value-key="value"
-              :items="clientItems"
-              :label="$t('budget.client')"
-              :placeholder="$t('reminder.selectPlaceholder')"
+            <UInput
+              v-model="form.time"
+              :label="$t('reminder.timeLabel')"
+              type="time"
             />
-            <div class="grid gap-3 sm:grid-cols-2">
-              <UInput
-                v-model="form.date"
-                :label="$t('reminder.dateLabel')"
-                type="date"
-              />
-              <UInput
-                v-model="form.time"
-                :label="$t('reminder.timeLabel')"
-                type="time"
-              />
-            </div>
-            <USelectMenu
-              v-model="form.priority"
-              value-key="value"
-              :items="priorityItems"
-              :label="$t('reminder.priorityLabel')"
-              :placeholder="$t('reminder.selectPlaceholder')"
-            />
-            <UTextarea
-              v-model="form.details"
-              :label="$t('reminder.detailsLabel')"
-              :placeholder="$t('reminder.detailsPlaceholder')"
-              autoresize
-              :rows="3"
-              maxlength="2000"
-              class="w-full"
-            />
+          </div>
+          <USelectMenu
+            v-model="form.priority"
+            value-key="value"
+            :items="priorityItems"
+            :label="$t('reminder.priorityLabel')"
+            :placeholder="$t('reminder.selectPlaceholder')"
+          />
+          <UTextarea
+            v-model="form.details"
+            :label="$t('reminder.detailsLabel')"
+            :placeholder="$t('reminder.detailsPlaceholder')"
+            autoresize
+            :rows="3"
+            maxlength="2000"
+            class="w-full"
+          />
+          <div class="flex flex-col gap-2 pt-1">
             <UButton
               block
               :label="isEditing ? $t('reminder.saveChanges') : $t('newReminder')"
               :icon="isEditing ? 'i-lucide-save' : 'i-lucide-plus'"
               :loading="saving"
               :disabled="!canSave"
-              class="mt-2"
               @click="saveTask"
             />
             <UButton
@@ -691,36 +711,17 @@ onMounted(async () => {
               @click="resetForm"
             />
           </div>
-        </UCard>
-      </div>
+        </div>
+      </UCard>
     </div>
 
-    <UModal
+    <ConfirmDialog
       v-model:open="deleteOpen"
-      class="max-w-md"
       :title="$t('reminder.deleteTitle')"
-    >
-      <template #body>
-        <p class="text-sm text-muted">
-          {{ $t('reminder.deleteDescription') }}
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :label="$t('cancel')"
-            @click="deleteOpen = false"
-          />
-          <UButton
-            color="error"
-            :label="$t('reminder.confirmDelete')"
-            :loading="deleting"
-            @click="confirmDelete"
-          />
-        </div>
-      </template>
-    </UModal>
+      :description="$t('reminder.deleteDescription')"
+      :confirm-label="$t('reminder.confirmDelete')"
+      :loading="deleting"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

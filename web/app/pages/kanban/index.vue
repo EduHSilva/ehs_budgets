@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import SideBar from '~/components/SideBar.vue'
 import type { DragChangeEvent } from 'vue-draggable-next'
 import BudgetModal from '~/components/modais/BudgetModal.vue'
+
+definePageMeta({ layout: 'app' })
 
 const { $dashboardService, $budgetService } = useNuxtApp()
 const toast = useToast()
@@ -134,119 +135,112 @@ const refreshEvent = () => {
 </script>
 
 <template>
-  <div class="flex min-h-screen overflow-hidden">
-    <SideBar active="kanban" />
-
-    <div class="flex-1 min-w-0 p-4 md:p-8 md:pr-10">
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="ehs-page-title">
-            {{ $t('kanban.title') }}
-          </h1>
-          <p class="mt-1.5 max-w-2xl text-sm text-muted">
-            {{ $t('kanban.manage') }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <UButton
-            icon="i-lucide-refresh-cw"
-            color="neutral"
-            variant="outline"
-            size="sm"
-            :loading="pending"
-            :label="$t('kanban.refresh')"
-            @click="refreshEvent"
-          />
-
-          <UButton
-            icon="i-lucide-plus"
-            size="sm"
-            :label="$t('newBudget')"
-            @click="openBudgetModal"
-          />
-        </div>
-      </div>
-
-      <UPageGrid class="mb-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <UPageCard
-          :title="$t('kanban.totalCards')"
-          :description="`${totalCards} ${$t('kanban.items')}`"
-          icon="i-lucide-layers-3"
-        />
-        <UPageCard
-          :title="$t('kanban.visibleCards')"
-          :description="`${visibleCards} ${$t('kanban.items')}`"
-          icon="i-lucide-filter"
-        />
-        <UPageCard
-          :title="$t('kanban.pipelineValue')"
-          :description="formatCurrency(pipelineValue)"
-          icon="i-lucide-wallet-cards"
-        />
-      </UPageGrid>
-
-      <UCard class="mb-6">
-        <div class="grid gap-3 md:grid-cols-3">
-          <UInput
-            v-model="search"
-            icon="i-lucide-search"
-            :placeholder="$t('kanban.searchPlaceholder')"
-          />
-
-          <UInput
-            v-model.number="minimumValue"
-            type="number"
-            min="0"
-            icon="i-lucide-scale"
-            :placeholder="$t('kanban.minimumValuePlaceholder')"
-          />
-
-          <div class="flex items-center justify-between rounded-lg border border-default px-3 py-2">
-            <div>
-              <p class="text-sm font-medium">
-                {{ $t('kanban.onlyWithValue') }}
-              </p>
-              <p class="text-xs text-muted">
-                {{ $t('kanban.onlyWithValueHint') }}
-              </p>
-            </div>
-            <USwitch v-model="onlyWithValue" />
-          </div>
-        </div>
-      </UCard>
-
-      <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <KanbanBoard
-          :title="$t('kanban.news')"
-          :description="$t('kanban.newsDescription')"
-          color="orange"
-          :list="filteredNews"
-          :handle-change="handleChangeNew"
+  <div>
+    <PageHeader
+      :title="$t('kanban.title')"
+      :description="$t('kanban.manage')"
+    >
+      <template #actions>
+        <UButton
+          icon="i-lucide-refresh-cw"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          :aria-label="$t('kanban.refresh')"
+          :loading="pending"
+          @click="refreshEvent"
         />
 
-        <KanbanBoard
-          :title="$t('kanban.working')"
-          :description="$t('kanban.workingDescription')"
-          color="blue"
-          :list="filteredWorking"
-          :handle-change="handleChangeWorking"
+        <UButton
+          icon="i-lucide-plus"
+          size="sm"
+          :label="$t('newBudget')"
+          @click="openBudgetModal"
         />
+      </template>
+    </PageHeader>
 
-        <KanbanBoard
-          :title="$t('kanban.done')"
-          :description="$t('kanban.doneDescription')"
-          color="green"
-          :list="filteredDone"
-          :handle-change="handleChangeDone"
-        />
-      </div>
-
-      <BudgetModal
-        ref="budgetModalRef"
-        :budget="null"
-        @saved="refresh"
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <StatCard
+        :label="$t('kanban.totalCards')"
+        :value="`${totalCards} ${$t('kanban.items')}`"
+        icon="i-lucide-layers-3"
+        tone="primary"
+      />
+      <StatCard
+        :label="$t('kanban.visibleCards')"
+        :value="`${visibleCards} ${$t('kanban.items')}`"
+        icon="i-lucide-filter"
+        tone="neutral"
+      />
+      <StatCard
+        :label="$t('kanban.pipelineValue')"
+        :value="formatCurrency(pipelineValue)"
+        icon="i-lucide-wallet-cards"
+        tone="success"
       />
     </div>
+
+    <UCard class="mb-6">
+      <div class="grid gap-3 md:grid-cols-3">
+        <UInput
+          v-model="search"
+          icon="i-lucide-search"
+          :placeholder="$t('kanban.searchPlaceholder')"
+        />
+
+        <UInput
+          v-model.number="minimumValue"
+          type="number"
+          min="0"
+          icon="i-lucide-scale"
+          :placeholder="$t('kanban.minimumValuePlaceholder')"
+        />
+
+        <div class="ehs-card-soft flex items-center justify-between gap-3 px-3 py-2">
+          <div class="min-w-0">
+            <p class="text-sm font-medium">
+              {{ $t('kanban.onlyWithValue') }}
+            </p>
+            <p class="text-xs text-muted">
+              {{ $t('kanban.onlyWithValueHint') }}
+            </p>
+          </div>
+          <USwitch v-model="onlyWithValue" />
+        </div>
+      </div>
+    </UCard>
+
+    <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <KanbanBoard
+        :title="$t('kanban.news')"
+        :description="$t('kanban.newsDescription')"
+        color="orange"
+        :list="filteredNews"
+        :handle-change="handleChangeNew"
+      />
+
+      <KanbanBoard
+        :title="$t('kanban.working')"
+        :description="$t('kanban.workingDescription')"
+        color="blue"
+        :list="filteredWorking"
+        :handle-change="handleChangeWorking"
+      />
+
+      <KanbanBoard
+        :title="$t('kanban.done')"
+        :description="$t('kanban.doneDescription')"
+        color="green"
+        :list="filteredDone"
+        :handle-change="handleChangeDone"
+      />
+    </div>
+
+    <BudgetModal
+      ref="budgetModalRef"
+      :budget="null"
+      @saved="refresh"
+    />
   </div>
 </template>

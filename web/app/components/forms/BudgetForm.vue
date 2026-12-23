@@ -223,7 +223,7 @@ function onSubmit(event: FormSubmitEvent<Schema>) {
 
       <UButton
         icon="i-lucide-plus"
-        class="ehs-btn-primary"
+        variant="soft"
         @click="state.items.push({ name: '', description: '', quantity: 1, price: 0 })"
       >
         {{ $t('budget.addItem') }}

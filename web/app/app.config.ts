@@ -13,37 +13,24 @@ export default defineAppConfig({
     },
     card: {
       slots: {
-        root: 'rounded-2xl',
-        header: 'border-0',
-        body: 'border-0',
-        footer: 'border-0'
+        root: '[&]:rounded-2xl [&]:border [&]:border-[var(--ui-ehs-border)] [&]:bg-[var(--ui-ehs-surface)] [&]:shadow-[var(--ui-ehs-shadow-card)] [&]:divide-[var(--ui-ehs-border)] [&]:overflow-hidden',
+        header: '[&]:px-5 [&]:py-4 [&]:sm:px-6 [&]:sm:py-5 [&]:border-b [&]:border-[var(--ui-ehs-border)]/75',
+        body: '[&]:px-5 [&]:py-5 [&]:sm:px-6 [&]:sm:py-6',
+        footer: '[&]:px-5 [&]:py-4 [&]:sm:px-6 [&]:border-t [&]:border-[var(--ui-ehs-border)]/75'
       }
     },
-    pageGrid: {
-      base: 'relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
-    },
-    pageCard: {
+    table: {
       slots: {
-        root: '[&]:rounded-2xl [&]:border-border [&]:shadow-[var(--ui-ehs-shadow-card)]',
-        container: '[&]:gap-y-2 [&]:p-5',
-        wrapper: 'gap-1',
-        leading: '[&]:mb-1.5',
-        leadingIcon: 'text-primary',
-        title: '[&]:text-[12.5px] [&]:font-semibold [&]:uppercase [&]:tracking-[0.06em] [&]:text-muted',
-        description: '[&]:font-heading [&]:text-[28px] [&]:font-semibold [&]:leading-none [&]:tracking-[-0.02em] [&]:text-highlighted [&]:tabular-nums'
-      }
-    },
-    pageFeature: {
-      slots: {
-        leadingIcon: 'text-primary',
-        title: '[&]:font-heading [&]:text-[16px] [&]:tracking-[-0.01em]',
-        description: '[&]:text-[13px] [&]:text-muted'
+        root: 'relative overflow-auto',
+        th: 'px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted text-left rtl:text-right [&:has([role=checkbox])]:pe-0',
+        td: 'px-4 py-3.5 text-sm text-default align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+        tbody: 'divide-y divide-[var(--ui-ehs-border)]/70 [&>tr]:transition-colors [&>tr:hover]:bg-[color-mix(in_srgb,var(--ui-ehs-surface-2)_45%,transparent)]'
       }
     },
     empty: {
       slots: {
-        root: '[&]:rounded-xl [&]:border [&]:border-dashed [&]:border-[var(--ui-ehs-border-strong)] [&]:bg-[color-mix(in_srgb,var(--ui-ehs-bg)_55%,var(--ui-ehs-surface))]',
-        title: '[&]:font-heading [&]:text-[17px] [&]:font-semibold [&]:tracking-[-0.01em]'
+        root: '[&]:rounded-2xl [&]:border [&]:border-dashed [&]:border-[var(--ui-ehs-border-strong)] [&]:bg-[color-mix(in_srgb,var(--ui-ehs-bg)_55%,var(--ui-ehs-surface))] [&]:py-12',
+        title: '[&]:font-heading [&]:text-[19px] [&]:font-semibold [&]:tracking-[-0.01em]'
       }
     }
   }

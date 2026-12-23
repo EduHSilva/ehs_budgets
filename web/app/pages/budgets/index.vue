@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, h, ref } from 'vue'
-import SideBar from '~/components/SideBar.vue'
 import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import { UBadge, UButton } from '#components'
 import BudgetModal from '~/components/modais/BudgetModal.vue'
+import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import type { ColumnDef } from '@tanstack/vue-table'
+
+definePageMeta({ layout: 'app' })
 
 type BudgetRow = Budget & { status?: string }
 
@@ -135,6 +137,8 @@ const pipelineValue = computed(() =>
   data.value.reduce((acc, item) => acc + (item.total ?? 0), 0)
 )
 
+const hasFilters = computed(() => Boolean(search.value || filter.value || paymentFilter.value))
+
 const quickFilterItems = [
   { label: $t('budget.filterAll'), id: '' },
   { label: $t('budget.draft'), id: 'DRAFT' },
@@ -210,7 +214,7 @@ const columns: ColumnDef<BudgetRow>[] = [
     cell: ({ row }) =>
       h(
         'div',
-        { class: 'flex justify-end space-x-2' },
+        { class: 'flex justify-end space-x-1' },
         [
           h(UButton, {
             'icon': 'i-lucide-eye',
@@ -291,197 +295,135 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="flex min-h-screen overflow-hidden">
-    <SideBar active="budgets" />
+  <div>
+    <PageHeader
+      :title="$t('budgets')"
+      :description="$t('budget.manage')"
+    >
+      <template #actions>
+        <UButton
+          icon="i-lucide-refresh-cw"
+          color="neutral"
+          variant="outline"
+          :aria-label="$t('common.refresh')"
+          :loading="loading"
+          @click="refresh"
+        />
+        <UButton
+          :label="$t('newBudget')"
+          icon="i-lucide-plus"
+          @click="showModal"
+        />
+      </template>
+    </PageHeader>
 
-    <div class="flex-1 min-w-0 p-4 md:p-8 md:pr-10">
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="ehs-page-title">
-            {{ $t('budgets') }}
-          </h1>
-          <p class="mt-1.5 max-w-2xl text-sm text-muted">
-            {{ $t('budget.manage') }}
-          </p>
-        </div>
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard
+        :label="$t('budget.totalLoaded')"
+        :value="`${cardsCount} ${$t('budget.itemsLabel')}`"
+        icon="i-lucide-file-stack"
+        tone="primary"
+      />
+      <StatCard
+        :label="$t('budget.approved')"
+        :value="`${approvedCount} ${$t('budget.itemsLabel')}`"
+        icon="i-lucide-badge-check"
+        tone="success"
+      />
+      <StatCard
+        :label="$t('budget.working')"
+        :value="`${workingCount} ${$t('budget.itemsLabel')}`"
+        icon="i-lucide-timer"
+        tone="warning"
+      />
+      <StatCard
+        :label="$t('budget.pipelineValue')"
+        :value="formatCurrency(pipelineValue)"
+        icon="i-lucide-wallet-cards"
+        tone="neutral"
+      />
+    </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <UButton
-            icon="i-lucide-refresh-cw"
-            color="neutral"
-            variant="outline"
-            :label="$t('common.refresh')"
-            :loading="loading"
-            @click="refresh"
-          />
-          <UButton
-            icon="i-lucide-filter-x"
-            color="neutral"
-            variant="outline"
-            :label="$t('common.clearFilters')"
-            @click="clearFilters"
-          />
-          <UButton
-            :label="$t('newBudget')"
-            icon="i-lucide-plus"
-            class="ehs-btn-primary"
-            @click="showModal"
-          />
-        </div>
+    <UCard class="mb-6">
+      <div class="grid gap-3 md:grid-cols-3">
+        <UInput
+          v-model="search"
+          icon="i-lucide-search"
+          :placeholder="$t('budget.search')"
+          @change="applyFilters"
+        />
+        <USelectMenu
+          v-model="filter"
+          icon="i-lucide-filter"
+          :placeholder="$t('budget.filter')"
+          :items="statusFilter"
+          value-key="id"
+          @change="applyFilters"
+        />
+        <USelectMenu
+          v-model="paymentFilter"
+          icon="i-lucide-credit-card"
+          :placeholder="$t('payment.filter')"
+          :items="paymentStatusFilter"
+          value-key="id"
+          @change="applyFilters"
+        />
       </div>
 
-      <UPageGrid class="mb-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-        <UPageCard
-          :title="$t('budget.totalLoaded')"
-          :description="`${cardsCount} ${$t('budget.itemsLabel')}`"
-          icon="i-lucide-file-stack"
-        />
-        <UPageCard
-          :title="$t('budget.approved')"
-          :description="`${approvedCount} ${$t('budget.itemsLabel')}`"
-          icon="i-lucide-badge-check"
-        />
-        <UPageCard
-          :title="$t('budget.working')"
-          :description="`${workingCount} ${$t('budget.itemsLabel')}`"
-          icon="i-lucide-timer"
-        />
-        <UPageCard
-          :title="$t('budget.pipelineValue')"
-          :description="formatCurrency(pipelineValue)"
-          icon="i-lucide-wallet-cards"
-        />
-      </UPageGrid>
-
-      <UCard class="mb-6">
-        <div class="grid gap-4 md:grid-cols-3">
-          <UInput
-            v-model="search"
-            icon="i-lucide-search"
-            :placeholder="$t('budget.search')"
-            @change="applyFilters"
-          />
-          <USelectMenu
-            v-model="filter"
-            icon="i-lucide-filter"
-            :placeholder="$t('budget.filter')"
-            :items="statusFilter"
-            value-key="id"
-            @change="applyFilters"
-          />
-          <USelectMenu
-            v-model="paymentFilter"
-            icon="i-lucide-credit-card"
-            :placeholder="$t('payment.filter')"
-            :items="paymentStatusFilter"
-            value-key="id"
-            @change="applyFilters"
-          />
-        </div>
-
-        <div class="mt-3 flex flex-wrap gap-2">
-          <UButton
-            v-for="item in quickFilterItems"
-            :key="item.id || 'ALL'"
-            size="xs"
-            color="neutral"
-            :variant="filter === item.id ? 'solid' : 'soft'"
-            @click="setStatusFilter(item.id)"
-          >
-            {{ item.label }}
-          </UButton>
-        </div>
-      </UCard>
-
-      <div class="mt-6">
-        <UEmpty
-          v-if="!data?.length"
-          icon="i-lucide-user"
-          :title="$t('budget.noData')"
-          :description="$t('budget.noDataDescription')"
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-default/70 pt-4">
+        <span class="mr-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          {{ $t('budget.status') }}
+        </span>
+        <UButton
+          v-for="item in quickFilterItems"
+          :key="item.id || 'ALL'"
+          size="xs"
+          color="neutral"
+          :variant="filter === item.id ? 'solid' : 'soft'"
+          @click="setStatusFilter(item.id)"
         >
-          <template #footer>
-            <UButton
-              :label="$t('newBudget')"
-              class="ehs-btn-primary"
-              @click="showModal"
-            />
-          </template>
-        </UEmpty>
+          {{ item.label }}
+        </UButton>
+        <UButton
+          v-if="hasFilters"
+          class="ml-auto"
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-filter-x"
+          :label="$t('common.clearFilters')"
+          @click="clearFilters"
+        />
+      </div>
+    </UCard>
 
-        <div
-          v-else
-          class="space-y-3 md:hidden"
-        >
-          <div
-            v-for="budgetRow in data"
-            :key="budgetRow.id"
-            class="rounded-lg border border-default p-3"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-semibold">
-                  {{ budgetRow.title }}
-                </p>
-                <p class="text-sm text-muted">
-                  {{ budgetRow.clientName || budgetRow.client }}
-                </p>
-              </div>
-              <UBadge
-                :color="getStatusColor(budgetRow.status)"
-                variant="subtle"
-              >
-                {{ statusLabel(budgetRow.status || 'DRAFT') }}
-              </UBadge>
-            </div>
-            <p class="mt-2 line-clamp-2 text-sm text-muted">
-              {{ budgetRow.description }}
-            </p>
-            <div class="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium">
-              <span>{{ formatCurrency(budgetRow.total ?? 0) }}</span>
-              <PaymentStatusBadge
-                :status="budgetRow.paymentStatus"
-                :show-none="true"
-                size="sm"
-              />
-            </div>
-            <div class="mt-3 flex justify-end gap-2">
-              <UButton
-                size="xs"
-                icon="i-lucide-eye"
-                color="neutral"
-                variant="ghost"
-                :aria-label="$t('view')"
-                @click="viewBudget(budgetRow)"
-              />
-              <UButton
-                size="xs"
-                icon="i-lucide-pencil"
-                color="primary"
-                variant="ghost"
-                :aria-label="$t('edit')"
-                @click="editBudget(budgetRow)"
-              />
-              <UButton
-                size="xs"
-                icon="i-lucide-trash"
-                color="error"
-                variant="ghost"
-                :aria-label="$t('delete')"
-                @click="askDelete(budgetRow)"
-              />
-            </div>
-          </div>
-        </div>
+    <UEmpty
+      v-if="!data?.length"
+      icon="i-lucide-notebook"
+      :title="$t('budget.noData')"
+      :description="$t('budget.noDataDescription')"
+    >
+      <template #footer>
+        <UButton
+          :label="$t('newBudget')"
+          icon="i-lucide-plus"
+          @click="showModal"
+        />
+      </template>
+    </UEmpty>
 
+    <div
+      v-else
+      class="ehs-card overflow-hidden"
+    >
+      <div class="hidden md:block">
         <UTable
-          class="hidden md:table"
           :columns="columns"
           :data="data"
           :loading="loading"
         >
           <template #loading>
-            <div class="flex justify-center py-6">
+            <div class="flex justify-center py-8">
               <UIcon
                 name="i-lucide-loader-circle"
                 class="size-5 animate-spin text-muted"
@@ -489,17 +431,85 @@ async function confirmDelete() {
             </div>
           </template>
         </UTable>
+      </div>
 
-        <div class="flex justify-center border-t border-default px-4 pt-4 md:justify-end">
-          <UPagination
-            :page="pagination.pageIndex + 1"
-            :items-per-page="pagination.pageSize"
-            :total="totalItems"
-            @update:page="changePage"
-          />
+      <div class="space-y-3 p-3 md:hidden">
+        <div
+          v-for="budgetRow in data"
+          :key="budgetRow.id"
+          class="ehs-card-soft p-4"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate font-semibold">
+                {{ budgetRow.title }}
+              </p>
+              <p class="truncate text-sm text-muted">
+                {{ budgetRow.clientName || budgetRow.client }}
+              </p>
+            </div>
+            <UBadge
+              :color="getStatusColor(budgetRow.status)"
+              variant="subtle"
+            >
+              {{ statusLabel(budgetRow.status || 'DRAFT') }}
+            </UBadge>
+          </div>
+          <p class="mt-2 line-clamp-2 text-sm text-muted">
+            {{ budgetRow.description }}
+          </p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="font-heading text-base font-semibold tracking-[-0.01em] tabular-nums">
+              {{ formatCurrency(budgetRow.total ?? 0) }}
+            </span>
+            <PaymentStatusBadge
+              :status="budgetRow.paymentStatus"
+              :show-none="true"
+              size="sm"
+            />
+          </div>
+          <div class="mt-3 flex flex-wrap justify-end gap-1.5 border-t border-default/70 pt-3">
+            <UButton
+              size="xs"
+              icon="i-lucide-eye"
+              color="neutral"
+              variant="soft"
+              :label="$t('view')"
+              @click="viewBudget(budgetRow)"
+            />
+            <UButton
+              size="xs"
+              icon="i-lucide-pencil"
+              color="primary"
+              variant="soft"
+              :label="$t('edit')"
+              @click="editBudget(budgetRow)"
+            />
+            <UButton
+              size="xs"
+              icon="i-lucide-trash"
+              color="error"
+              variant="soft"
+              :label="$t('delete')"
+              @click="askDelete(budgetRow)"
+            />
+          </div>
         </div>
       </div>
+
+      <div class="flex flex-col items-center justify-between gap-3 border-t border-default px-4 py-3 sm:flex-row">
+        <p class="text-xs text-muted">
+          {{ totalItems }} {{ $t('budget.itemsLabel') }}
+        </p>
+        <UPagination
+          :page="pagination.pageIndex + 1"
+          :items-per-page="pagination.pageSize"
+          :total="totalItems"
+          @update:page="changePage"
+        />
+      </div>
     </div>
+
     <BudgetModal
       ref="modalRef"
       :budget="selectedBudget"
@@ -507,32 +517,12 @@ async function confirmDelete() {
       @saved="refresh"
     />
 
-    <UModal
+    <ConfirmDialog
       v-model:open="deleteOpen"
-      class="max-w-md"
       :title="$t('budget.deleteTitle')"
-    >
-      <template #body>
-        <p class="text-sm text-muted">
-          {{ $t('budget.deleteDescription') }}
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :label="$t('cancel')"
-            @click="deleteOpen = false"
-          />
-          <UButton
-            color="error"
-            :label="$t('common.confirmDelete')"
-            :loading="deleting"
-            @click="confirmDelete"
-          />
-        </div>
-      </template>
-    </UModal>
+      :description="$t('budget.deleteDescription')"
+      :loading="deleting"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

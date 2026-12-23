@@ -77,7 +77,7 @@ defineExpose({ openModal, closeModal })
   <UModal
     v-model:open="open"
     prevent-close
-    class="max-w-5xl"
+    class="max-w-2xl"
     :title="mode === 'edit' ? $t('client.edit') : $t('client.new')"
   >
     <template #body>
@@ -92,7 +92,6 @@ defineExpose({ openModal, closeModal })
           type="submit"
           block
           :loading="loading"
-          class="ehs-btn-primary"
         >
           {{ mode === 'edit' ? $t('update') : $t('save') }}
         </UButton>

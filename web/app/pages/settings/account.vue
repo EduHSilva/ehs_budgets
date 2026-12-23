@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import SideBar from '~/components/SideBar.vue'
 import { useUser } from '~/plugins/userService'
 import type { UserDetails } from '~/utils/types'
+
+definePageMeta({ layout: 'app' })
 
 const { t, locale, setLocale } = useI18n()
 const toast = useToast()
@@ -142,76 +143,70 @@ async function saveChanges() {
 </script>
 
 <template>
-  <div class="flex min-h-screen overflow-hidden">
-    <SideBar active="settings account" />
+  <div>
+    <PageHeader
+      :title="$t('accountPage.title')"
+      :description="$t('accountPage.description')"
+    />
 
-    <div class="w-full min-w-0 flex-1 p-4 md:p-8 md:pr-10">
-      <div class="mb-6">
-        <h1 class="ehs-page-title">
-          {{ $t('accountPage.title') }}
-        </h1>
-        <p class="mt-1.5 max-w-2xl text-sm text-muted">
-          {{ $t('accountPage.description') }}
-        </p>
-      </div>
+    <div class="grid gap-6 xl:grid-cols-3">
+      <UCard>
+        <template #header>
+          <h2 class="ehs-section-title">
+            {{ $t('accountPage.profileCard') }}
+          </h2>
+        </template>
 
-      <div class="grid gap-6 xl:grid-cols-3">
-        <UCard>
-          <template #header>
-            <h2 class="ehs-section-title">
-              {{ $t('accountPage.profileCard') }}
-            </h2>
-          </template>
-
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <UAvatar
-                :alt="form.username"
-                :text="initials"
-                size="xl"
-              />
-              <div class="min-w-0">
-                <p class="truncate font-medium">
-                  {{ form.username || '-' }}
-                </p>
-                <p class="truncate text-sm text-muted">
-                  {{ form.email || '-' }}
-                </p>
-              </div>
+        <div class="space-y-5">
+          <div class="flex items-center gap-4">
+            <UAvatar
+              :alt="form.username"
+              :text="initials"
+              size="xl"
+            />
+            <div class="min-w-0">
+              <p class="truncate font-heading text-lg font-semibold">
+                {{ form.username || '-' }}
+              </p>
+              <p class="truncate text-sm text-muted">
+                {{ form.email || '-' }}
+              </p>
             </div>
+          </div>
 
-            <USeparator />
+          <USeparator />
 
-            <div class="flex items-center justify-between gap-3">
-              <span class="text-sm text-muted">{{ $t('accountPage.accountStatus') }}</span>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm text-muted">{{ $t('accountPage.accountStatus') }}</span>
+            <UBadge
+              :color="statusColor(details?.status)"
+              variant="subtle"
+            >
+              {{ statusLabel(details?.status) }}
+            </UBadge>
+          </div>
+
+          <div class="space-y-2">
+            <p class="ehs-eyebrow">
+              {{ $t('accountPage.roles') }}
+            </p>
+            <div class="flex flex-wrap gap-1.5">
               <UBadge
-                :color="statusColor(details?.status)"
+                v-for="role in details?.roles ?? []"
+                :key="role"
+                color="primary"
                 variant="subtle"
               >
-                {{ statusLabel(details?.status) }}
+                {{ role }}
               </UBadge>
+              <span
+                v-if="!details?.roles?.length"
+                class="text-sm text-muted"
+              >-</span>
             </div>
+          </div>
 
-            <div class="space-y-1">
-              <p class="text-sm text-muted">
-                {{ $t('accountPage.roles') }}
-              </p>
-              <div class="flex flex-wrap gap-1.5">
-                <UBadge
-                  v-for="role in details?.roles ?? []"
-                  :key="role"
-                  color="primary"
-                  variant="subtle"
-                >
-                  {{ role }}
-                </UBadge>
-                <span
-                  v-if="!details?.roles?.length"
-                  class="text-sm text-muted"
-                >-</span>
-              </div>
-            </div>
-
+          <div class="space-y-3 border-t border-default pt-4">
             <div class="flex items-center justify-between gap-3">
               <span class="text-sm text-muted">{{ $t('accountPage.company') }}</span>
               <span class="text-sm font-medium">{{ details?.companyName || '-' }}</span>
@@ -227,57 +222,55 @@ async function saveChanges() {
               <span class="text-sm">{{ formatDate(user?.lastLogin) }}</span>
             </div>
           </div>
-        </UCard>
+        </div>
+      </UCard>
 
-        <UCard class="xl:col-span-2">
-          <template #header>
-            <h2 class="ehs-section-title">
-              {{ $t('accountPage.personalInfo') }}
-            </h2>
-          </template>
+      <UCard class="xl:col-span-2">
+        <template #header>
+          <h2 class="ehs-section-title">
+            {{ $t('accountPage.personalInfo') }}
+          </h2>
+        </template>
 
-          <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid gap-4 md:grid-cols-2">
+          <UInput
+            v-model="form.username"
+            :label="$t('accountPage.fullName')"
+            autocomplete="name"
+          />
+          <UFormField
+            :label="$t('email')"
+            :help="$t('accountPage.emailHint')"
+          >
             <UInput
-              v-model="form.username"
-              :label="$t('accountPage.fullName')"
-              autocomplete="name"
+              v-model="form.email"
+              type="email"
+              autocomplete="email"
+              class="w-full"
             />
-            <UFormField
-              :label="$t('email')"
-              :help="$t('accountPage.emailHint')"
-            >
-              <UInput
-                v-model="form.email"
-                type="email"
-                autocomplete="email"
-                class="w-full"
-              />
-            </UFormField>
-            <USelectMenu
-              v-model="language"
-              value-key="value"
-              :items="languageItems"
-              :label="$t('accountPage.language')"
-              class="md:col-span-2"
-            />
-            <p class="text-sm text-muted md:col-span-2">
-              {{ $t('accountPage.languageHint') }}
-            </p>
-          </div>
+          </UFormField>
+          <USelectMenu
+            v-model="language"
+            value-key="value"
+            :items="languageItems"
+            :label="$t('accountPage.language')"
+            class="md:col-span-2"
+          />
+          <p class="text-sm text-muted md:col-span-2">
+            {{ $t('accountPage.languageHint') }}
+          </p>
+        </div>
 
-          <div class="mt-4 flex justify-end">
-            <UButton
-              :label="$t('accountPage.saveChanges')"
-              icon="i-lucide-save"
-              size="sm"
-              :loading="saving"
-              :disabled="loading"
-              class="ehs-btn-primary"
-              @click="saveChanges"
-            />
-          </div>
-        </UCard>
-      </div>
+        <div class="mt-5 flex justify-end border-t border-default pt-5">
+          <UButton
+            :label="$t('accountPage.saveChanges')"
+            icon="i-lucide-save"
+            :loading="saving"
+            :disabled="loading"
+            @click="saveChanges"
+          />
+        </div>
+      </UCard>
     </div>
   </div>
 </template>
