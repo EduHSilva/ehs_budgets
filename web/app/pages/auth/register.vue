@@ -65,66 +65,81 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <div class="mx-auto grid min-h-[calc(100vh-12rem)] w-full max-w-6xl items-center gap-6 px-4 py-8 lg:grid-cols-2">
-    <UCard class="ehs-card order-2 lg:order-1">
-      <template #header>
-        <h2 class="ehs-section-title !text-[22px]">
+  <div class="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-6 lg:py-14">
+    <section class="ehs-auth-panel order-2 hidden rounded-2xl p-8 lg:order-1 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-between">
+      <div class="flex items-center gap-2.5 text-sm font-semibold text-white/90">
+        <span class="ehs-brand-icon flex size-8 items-center justify-center rounded-lg">
+          <UIcon
+            name="i-lucide-shield-check"
+            class="size-4"
+          />
+        </span>
+        EHS Solutions
+      </div>
+
+      <div class="my-10">
+        <h2 class="font-heading text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.02em] text-white">
           {{ $t('auth.registerPanelTitle') }}
         </h2>
-      </template>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-white/70">
+          {{ $t('auth.registerPanelDescription') }}
+        </p>
 
-      <p class="text-sm text-muted">
-        {{ $t('auth.registerPanelDescription') }}
-      </p>
-
-      <div class="mt-4 grid gap-3 sm:grid-cols-2">
-        <div class="ehs-card-soft p-3">
-          <p class="text-sm text-muted">
-            {{ $t('auth.registerStatOne') }}
-          </p>
-          <p class="mt-1 text-lg font-bold">
-            {{ $t('auth.registerStatOneValue') }}
-          </p>
-        </div>
-        <div class="ehs-card-soft p-3">
-          <p class="text-sm text-muted">
-            {{ $t('auth.registerStatTwo') }}
-          </p>
-          <p class="mt-1 text-lg font-bold">
-            {{ $t('auth.registerStatTwoValue') }}
-          </p>
-        </div>
-        <div class="rounded-lg border border-default p-3 sm:col-span-2">
-          <p class="text-sm font-medium">
-            {{ $t('auth.registerHintTitle') }}
-          </p>
-          <p class="mt-1 text-sm text-muted">
-            {{ $t('auth.registerHintDescription') }}
-          </p>
+        <div class="mt-8 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-white/12 bg-white/[0.06] p-4">
+            <p class="text-xs uppercase tracking-[0.1em] text-white/50">
+              {{ $t('auth.registerStatOne') }}
+            </p>
+            <p class="mt-1.5 font-heading text-2xl font-semibold text-white">
+              {{ $t('auth.registerStatOneValue') }}
+            </p>
+          </div>
+          <div class="rounded-xl border border-white/12 bg-white/[0.06] p-4">
+            <p class="text-xs uppercase tracking-[0.1em] text-white/50">
+              {{ $t('auth.registerStatTwo') }}
+            </p>
+            <p class="mt-1.5 font-heading text-2xl font-semibold text-white">
+              {{ $t('auth.registerStatTwoValue') }}
+            </p>
+          </div>
+          <div class="rounded-xl border border-white/12 bg-white/[0.04] p-4 sm:col-span-2">
+            <p class="text-sm font-medium text-white">
+              {{ $t('auth.registerHintTitle') }}
+            </p>
+            <p class="mt-1 text-sm leading-relaxed text-white/60">
+              {{ $t('auth.registerHintDescription') }}
+            </p>
+          </div>
         </div>
       </div>
-    </UCard>
 
-    <UPageCard class="order-1 w-full max-w-md justify-self-center border-default lg:order-2">
-      <UAuthForm
-        :schema="schema"
-        :fields="fields"
-        :title="$t('register')"
-        :description="$t('auth.registerSubtitle')"
-        icon="i-lucide-lock"
-        :submit="{ label: $t('register') }"
-        @submit="onSubmit"
-      >
-        <template #description>
-          {{ $t('haveAccount') }}
-          <ULink
-            to="/auth/login"
-            class="text-primary font-medium"
-          >
-            {{ $t('login') }}
-          </ULink>
-        </template>
-      </UAuthForm>
-    </UPageCard>
+      <p class="text-xs text-white/35">
+        Orçamentos • EHS Solutions
+      </p>
+    </section>
+
+    <section class="order-1 mx-auto w-full max-w-md lg:order-2">
+      <div class="ehs-card p-6 md:p-8">
+        <UAuthForm
+          :schema="schema"
+          :fields="fields"
+          :title="$t('register')"
+          :description="$t('auth.registerSubtitle')"
+          icon="i-lucide-user-plus"
+          :submit="{ label: $t('register'), block: true }"
+          @submit="onSubmit"
+        >
+          <template #description>
+            {{ $t('haveAccount') }}
+            <ULink
+              to="/auth/login"
+              class="font-medium text-primary"
+            >
+              {{ $t('login') }}
+            </ULink>
+          </template>
+        </UAuthForm>
+      </div>
+    </section>
   </div>
 </template>

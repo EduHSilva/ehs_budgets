@@ -5,7 +5,6 @@
 /* ============================================================
    Fundação EHS — "papel quente + headings serifados".
    Accent do Orçamentos (ehs_crm): azul confiança.
-   Espelha os tokens de D:\Projetos\ehs_study\web\src\styles\global.css.
    ============================================================ */
 @theme static {
   /* Tipografia: Fraunces nos títulos (tracking negativo), Inter no corpo. */
@@ -21,8 +20,8 @@
   --color-sidebar-muted: var(--ui-ehs-sidebar-muted);
   --color-sidebar-accent: var(--ui-ehs-sidebar-accent);
 
-  /* Escala do accent "azul confiança" (app/utils/colors.ts). O Nuxt UI lê
-     `ui.colors.primary = 'brand'` e resolve cada shade por estas variáveis. */
+  /* Escala do accent "azul confiança". O Nuxt UI resolve `primary` pela
+     escala `brand-*`; o bloco .dark sobrescreve os shades para o tema escuro. */
   --color-brand-50: #F2F6FC;
   --color-brand-100: #E3EBF6;
   --color-brand-200: #C8D8EE;
@@ -50,7 +49,7 @@
 
 /* Tokens semânticos (só estes nos componentes). */
 :root {
-  --ui-ehs-bg: #F5F2EA;
+  --ui-ehs-bg: #F4F1E9;
   --ui-ehs-surface: #FFFDF8;
   --ui-ehs-surface-2: #EFE9DC;
   --ui-ehs-text: #26221C;
@@ -78,7 +77,7 @@
   --ui-ehs-sidebar-muted: #9DABA2;
   --ui-ehs-sidebar-accent: #9EC3F2;
 
-  --ui-ehs-shadow-card: 0 1px 2px rgba(38, 34, 28, .04), 0 10px 30px rgba(38, 34, 28, .07);
+  --ui-ehs-shadow-card: 0 1px 2px rgba(38, 34, 28, .04), 0 14px 34px -20px rgba(38, 34, 28, .26);
   --ui-ehs-shadow-pop: 0 24px 60px -28px rgba(32, 28, 18, .45);
 
   /* Nuxt UI: neutros quentes no lugar do cinza do framework. */
@@ -102,14 +101,27 @@
 }
 
 .dark {
-  --ui-ehs-bg: #16170F;
-  --ui-ehs-surface: #1E1F18;
+  --ui-ehs-bg: #14150F;
+  --ui-ehs-surface: #1D1E17;
   --ui-ehs-surface-2: #262720;
   --ui-ehs-text: #F1ECDF;
   --ui-ehs-text-muted: #B6AFA0;
   --ui-ehs-text-subtle: #8C8576;
-  --ui-ehs-border: #2F3027;
+  --ui-ehs-border: #2E2F26;
   --ui-ehs-border-strong: #43443A;
+
+  /* Escala brand invertida para o tema escuro (primary = brand-400). */
+  --color-brand-50: #132038;
+  --color-brand-100: #1A2C4B;
+  --color-brand-200: #233D67;
+  --color-brand-300: #335A96;
+  --color-brand-400: #93B8EE;
+  --color-brand-500: #B5D0F6;
+  --color-brand-600: #C9DDF9;
+  --color-brand-700: #DCEAFC;
+  --color-brand-800: #EDF4FE;
+  --color-brand-900: #F7FAFF;
+  --color-brand-950: #FFFFFF;
 
   --ui-ehs-primary: #93B8EE;
   --ui-ehs-primary-strong: #B5D0F6;
@@ -124,8 +136,8 @@
   --ui-ehs-warning: #E3B96B;
   --ui-ehs-warning-soft: #3A2F1A;
 
-  --ui-ehs-sidebar: #0D120F;
-  --ui-ehs-sidebar-top: #131B16;
+  --ui-ehs-sidebar: #0C110E;
+  --ui-ehs-sidebar-top: #121A15;
   --ui-ehs-sidebar-text: #ECE8DC;
   --ui-ehs-sidebar-muted: #93A096;
 
@@ -143,13 +155,21 @@
    ============================================================ */
 body {
   margin: 0;
-  background: var(--ui-ehs-bg);
+  min-height: 100dvh;
+  background-color: var(--ui-ehs-bg);
+  background-image:
+    radial-gradient(1100px 640px at 100% -10%, color-mix(in srgb, var(--ui-ehs-primary) 9%, transparent), transparent 62%),
+    radial-gradient(900px 560px at -8% 4%, color-mix(in srgb, var(--ui-ehs-warning) 7%, transparent), transparent 58%);
+  background-attachment: fixed;
   color: var(--ui-ehs-text);
   font: 400 14px/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
+  font-optical-sizing: auto;
   letter-spacing: -0.02em;
 }
 
@@ -161,16 +181,33 @@ h3 { letter-spacing: -0.015em }
 :focus-visible { outline-color: var(--ui-ehs-primary) }
 
 /* ============================================================
-   Componentes — mesma linguagem do ehs_study, com accent azul.
+   Componentes — linguagem EHS com accent azul.
    ============================================================ */
 @layer components {
-  /* Botões e inputs com 40px de altura (o raio vem de --ui-radius = 6px nos botões).
+  /* Botões e inputs com 40px de altura (o raio vem de --ui-radius = 6px).
      O CheckboxRoot também usa data-slot="base", mas é um controle quadrado:
      fica fora da regra para não virar uma caixa de 40px. */
   button[data-slot="base"]:not([role="checkbox"]),
   a[data-slot="base"],
   label[data-slot="base"] {
     min-height: 40px;
+  }
+
+  .ehs-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ui-ehs-text-muted);
+  }
+
+  .ehs-title-rule {
+    display: block;
+    width: 34px;
+    height: 3px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ui-ehs-primary), color-mix(in srgb, var(--ui-ehs-primary) 35%, transparent));
   }
 
   .ehs-card {
@@ -186,51 +223,13 @@ h3 { letter-spacing: -0.015em }
     border-radius: 12px;
   }
 
-  .ehs-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--ui-ehs-border);
-    background: color-mix(in srgb, var(--ui-ehs-text) 6%, var(--ui-ehs-surface));
-    color: var(--ui-ehs-text-muted);
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  .ehs-tag-accent {
-    color: var(--ui-ehs-primary);
-    background: var(--ui-ehs-primary-soft);
-    border-color: color-mix(in srgb, var(--ui-ehs-primary) 22%, transparent);
-  }
-
-  .ehs-tag-success {
-    color: var(--ui-ehs-success);
-    background: var(--ui-ehs-success-soft);
-    border-color: color-mix(in srgb, var(--ui-ehs-success) 24%, transparent);
-  }
-
-  .ehs-tag-warning {
-    color: var(--ui-ehs-warning);
-    background: var(--ui-ehs-warning-soft);
-    border-color: color-mix(in srgb, var(--ui-ehs-warning) 24%, transparent);
-  }
-
-  .ehs-tag-danger {
-    color: var(--ui-ehs-danger);
-    background: var(--ui-ehs-danger-soft);
-    border-color: color-mix(in srgb, var(--ui-ehs-danger) 24%, transparent);
-  }
-
   .ehs-page-title {
     font-family: var(--font-heading);
-    font-size: clamp(1.7rem, 2vw, 2rem);
+    font-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.15rem);
     font-weight: 600;
     letter-spacing: -0.025em;
-    line-height: 1.14;
+    line-height: 1.1;
+    color: var(--ui-ehs-text);
   }
 
   .ehs-section-title {
@@ -238,21 +237,6 @@ h3 { letter-spacing: -0.015em }
     font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--ui-ehs-text);
-  }
-
-  .ehs-kpi {
-    display: grid;
-    gap: 2px;
-  }
-
-  .ehs-kpi-value {
-    font-family: var(--font-heading);
-    font-size: 28px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
     color: var(--ui-ehs-text);
   }
 
@@ -270,6 +254,17 @@ h3 { letter-spacing: -0.015em }
     border-right: 1px solid rgb(255 255 255 / 0.05);
   }
 
+  .ehs-nav-caption {
+    padding: 0 12px;
+    margin: 6px 0 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ui-ehs-sidebar-muted);
+    opacity: 0.72;
+  }
+
   /* Item ativo da sidebar (data-active vem do UNavigationMenu):
      gradiente suave + barra de accent à esquerda. */
   .ehs-sidebar [data-active="true"] {
@@ -278,22 +273,38 @@ h3 { letter-spacing: -0.015em }
     color: #FFFFFF;
   }
 
-  /* Botão preenchido do accent, com o texto certo nos dois temas. */
-  .ehs-btn-primary {
-    background: var(--ui-ehs-primary);
-    color: var(--ui-ehs-on-primary);
-    border-color: transparent;
-  }
-
-  .ehs-btn-primary:hover:not(:disabled) {
-    background: var(--ui-ehs-primary-strong);
-    color: var(--ui-ehs-on-primary);
-  }
-
-  /* Marca no header: accent sobre gradiente da sidebar. */
+  /* Marca: accent sobre gradiente da sidebar. */
   .ehs-brand-icon {
     background: linear-gradient(140deg, var(--ui-ehs-sidebar-accent), var(--ui-ehs-primary-strong));
     color: var(--ui-ehs-on-primary);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), 0 8px 18px -10px rgb(0 0 0 / 0.45);
+  }
+
+  /* Painel editorial das telas de autenticação e do fluxo da landing. */
+  .ehs-auth-panel {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(520px 320px at 100% 0%, color-mix(in srgb, var(--ui-ehs-sidebar-accent) 26%, transparent), transparent 62%),
+      linear-gradient(150deg, var(--ui-ehs-sidebar-top), var(--ui-ehs-sidebar) 68%);
+    color: var(--ui-ehs-sidebar-text);
+  }
+
+  /* Linha de lista clicável (dashboard e afins). */
+  .ehs-list-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--ui-ehs-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ui-ehs-surface) 92%, var(--ui-ehs-surface-2));
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ehs-list-row:hover {
+    border-color: var(--ui-ehs-border-strong);
+    background: var(--ui-ehs-surface);
+    box-shadow: 0 10px 24px -18px rgba(38, 34, 28, .5);
   }
 }

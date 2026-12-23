@@ -100,7 +100,6 @@ defineExpose({
           type="submit"
           block
           :loading="loading"
-          class="ehs-btn-primary"
         >
           {{ mode === 'edit' ? $t('update') : $t('save') }}
         </UButton>

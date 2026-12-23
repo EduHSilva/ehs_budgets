@@ -168,7 +168,7 @@ async function decide(status: 'APPROVED' | 'DENY') {
 </script>
 
 <template>
-  <main class="mx-auto w-full max-w-4xl px-4 py-6 md:py-10">
+  <div class="mx-auto w-full max-w-4xl px-4 py-6 md:py-10">
     <div
       v-if="loading"
       class="ehs-card flex items-center justify-center gap-3 p-10 text-sm text-muted"
@@ -228,9 +228,9 @@ async function decide(status: 'APPROVED' | 'DENY') {
 
         <div
           v-if="canDecide"
-          class="mt-5 rounded-xl border border-default bg-elevated/40 p-4"
+          class="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4 md:p-5"
         >
-          <p class="text-sm font-medium">
+          <p class="font-heading text-lg font-semibold">
             {{ $t('approval.title') }}
           </p>
           <p class="mt-1 text-sm text-muted">
@@ -242,7 +242,7 @@ async function decide(status: 'APPROVED' | 'DENY') {
               icon="i-lucide-check"
               :label="$t('approval.approve')"
               :loading="deciding"
-              class="ehs-btn-primary justify-center"
+              class="justify-center"
               @click="decide('APPROVED')"
             />
             <UButton
@@ -444,5 +444,5 @@ async function decide(status: 'APPROVED' | 'DENY') {
         </UCard>
       </div>
     </template>
-  </main>
+  </div>
 </template>

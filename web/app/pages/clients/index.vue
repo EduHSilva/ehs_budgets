@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, h, ref } from 'vue'
-import SideBar from '~/components/SideBar.vue'
 import ClientModal from '~/components/modais/ClientModal.vue'
+import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { UBadge, UButton } from '#components'
 import type { Client } from '~/utils/types'
+
+definePageMeta({ layout: 'app' })
 
 type ClientRow = Client
 
@@ -103,6 +105,8 @@ const doneCount = computed(() =>
   data.value.filter(client => client.status === 'DONE').length
 )
 
+const hasFilters = computed(() => Boolean(search.value || filter.value))
+
 const quickFilterItems = [
   { label: $t('client.filterAll'), id: '' },
   { label: $t('client.new'), id: 'NEW' },
@@ -149,7 +153,7 @@ const columns: ColumnDef<ClientRow>[] = [
     cell: ({ row }) =>
       h(
         'div',
-        { class: 'flex justify-end space-x-2' },
+        { class: 'flex justify-end space-x-1' },
         [
           h(UButton, {
             'icon': 'i-lucide-pencil',
@@ -218,179 +222,127 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="flex min-h-screen overflow-hidden">
-    <SideBar active="clients" />
+  <div>
+    <PageHeader
+      :title="$t('clients')"
+      :description="$t('client.manage')"
+    >
+      <template #actions>
+        <UButton
+          icon="i-lucide-refresh-cw"
+          color="neutral"
+          variant="outline"
+          :aria-label="$t('common.refresh')"
+          :loading="loading"
+          @click="refreshClients"
+        />
+        <UButton
+          :label="$t('newClient')"
+          icon="i-lucide-plus"
+          @click="showNewClient"
+        />
+      </template>
+    </PageHeader>
 
-    <div class="flex-1 min-w-0 p-4 md:p-8 md:pr-10">
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="ehs-page-title">
-            {{ $t('clients') }}
-          </h1>
-          <p class="mt-1.5 max-w-2xl text-sm text-muted">
-            {{ $t('client.manage') }}
-          </p>
-        </div>
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard
+        :label="$t('client.totalLoaded')"
+        :value="`${cardsCount} ${$t('client.items')}`"
+        icon="i-lucide-users"
+        tone="primary"
+      />
+      <StatCard
+        :label="$t('client.new')"
+        :value="`${newCount} ${$t('client.items')}`"
+        icon="i-lucide-user-plus"
+        tone="neutral"
+      />
+      <StatCard
+        :label="$t('client.working')"
+        :value="`${workingCount} ${$t('client.items')}`"
+        icon="i-lucide-hourglass"
+        tone="warning"
+      />
+      <StatCard
+        :label="$t('client.done')"
+        :value="`${doneCount} ${$t('client.items')}`"
+        icon="i-lucide-check-circle-2"
+        tone="success"
+      />
+    </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <UButton
-            icon="i-lucide-refresh-cw"
-            color="neutral"
-            variant="outline"
-            :label="$t('common.refresh')"
-            :loading="loading"
-            @click="refreshClients"
-          />
-          <UButton
-            icon="i-lucide-filter-x"
-            color="neutral"
-            variant="outline"
-            :label="$t('common.clearFilters')"
-            @click="clearFilters"
-          />
-          <UButton
-            :label="$t('newClient')"
-            icon="i-lucide-plus"
-            class="ehs-btn-primary"
-            @click="showNewClient"
-          />
-        </div>
+    <UCard class="mb-6">
+      <div class="grid gap-3 md:grid-cols-[1fr_14rem]">
+        <UInput
+          v-model="search"
+          icon="i-lucide-search"
+          :placeholder="$t('client.search')"
+          @change="applyFilters"
+        />
+        <USelectMenu
+          v-model="filter"
+          icon="i-lucide-filter"
+          :placeholder="$t('client.filter')"
+          :items="statusFilter"
+          value-key="id"
+          @change="applyFilters"
+        />
       </div>
 
-      <UPageGrid class="mb-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-        <UPageCard
-          :title="$t('client.totalLoaded')"
-          :description="`${cardsCount} ${$t('client.items')}`"
-          icon="i-lucide-users"
-        />
-        <UPageCard
-          :title="$t('client.new')"
-          :description="`${newCount} ${$t('client.items')}`"
-          icon="i-lucide-user-plus"
-        />
-        <UPageCard
-          :title="$t('client.working')"
-          :description="`${workingCount} ${$t('client.items')}`"
-          icon="i-lucide-hourglass"
-        />
-        <UPageCard
-          :title="$t('client.done')"
-          :description="`${doneCount} ${$t('client.items')}`"
-          icon="i-lucide-check-circle-2"
-        />
-      </UPageGrid>
-
-      <UCard class="mb-6">
-        <div class="grid gap-4 md:grid-cols-2">
-          <UInput
-            v-model="search"
-            icon="i-lucide-search"
-            :placeholder="$t('client.search')"
-            @change="applyFilters"
-          />
-          <USelectMenu
-            v-model="filter"
-            icon="i-lucide-filter"
-            :placeholder="$t('client.filter')"
-            :items="statusFilter"
-            value-key="id"
-            @change="applyFilters"
-          />
-        </div>
-
-        <div class="mt-3 flex flex-wrap gap-2">
-          <UButton
-            v-for="item in quickFilterItems"
-            :key="item.id || 'ALL'"
-            size="xs"
-            color="neutral"
-            :variant="filter === item.id ? 'solid' : 'soft'"
-            @click="setStatusFilter(item.id)"
-          >
-            {{ item.label }}
-          </UButton>
-        </div>
-      </UCard>
-
-      <div class="mt-6">
-        <UEmpty
-          v-if="!data?.length"
-          icon="i-lucide-user"
-          :title="$t('client.noData')"
-          :description="$t('client.noDataDescription')"
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-default/70 pt-4">
+        <span class="mr-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          {{ $t('client.status') }}
+        </span>
+        <UButton
+          v-for="item in quickFilterItems"
+          :key="item.id || 'ALL'"
+          size="xs"
+          color="neutral"
+          :variant="filter === item.id ? 'solid' : 'soft'"
+          @click="setStatusFilter(item.id)"
         >
-          <template #footer>
-            <UButton
-              :label="$t('newClient')"
-              class="ehs-btn-primary"
-              @click="showNewClient"
-            />
-          </template>
-        </UEmpty>
+          {{ item.label }}
+        </UButton>
+        <UButton
+          v-if="hasFilters"
+          class="ml-auto"
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-filter-x"
+          :label="$t('common.clearFilters')"
+          @click="clearFilters"
+        />
+      </div>
+    </UCard>
 
-        <div
-          v-else
-          class="space-y-3 md:hidden"
-        >
-          <div
-            v-for="client in data"
-            :key="client.id"
-            class="rounded-lg border border-default p-3"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-semibold">
-                  {{ client.name }}
-                </p>
-                <p class="text-sm text-muted">
-                  {{ client.email }}
-                </p>
-                <p class="text-sm text-muted">
-                  {{ client.phone }}
-                </p>
-              </div>
-              <UBadge
-                :color="getStatusColor(client.status)"
-                variant="subtle"
-              >
-                {{ statusLabel(client.status || 'NEW') }}
-              </UBadge>
-            </div>
+    <UEmpty
+      v-if="!data?.length"
+      icon="i-lucide-users"
+      :title="$t('client.noData')"
+      :description="$t('client.noDataDescription')"
+    >
+      <template #footer>
+        <UButton
+          :label="$t('newClient')"
+          icon="i-lucide-plus"
+          @click="showNewClient"
+        />
+      </template>
+    </UEmpty>
 
-            <p class="mt-2 line-clamp-2 text-sm text-muted">
-              {{ client.observations || '-' }}
-            </p>
-
-            <div class="mt-3 flex justify-end gap-2">
-              <UButton
-                size="xs"
-                icon="i-lucide-pencil"
-                color="primary"
-                variant="ghost"
-                :aria-label="$t('edit')"
-                @click="editClient(client)"
-              />
-              <UButton
-                size="xs"
-                icon="i-lucide-trash"
-                color="error"
-                variant="ghost"
-                :aria-label="$t('delete')"
-                @click="askDelete(client)"
-              />
-            </div>
-          </div>
-        </div>
-
+    <div
+      v-else
+      class="ehs-card overflow-hidden"
+    >
+      <div class="hidden md:block">
         <UTable
-          ref="table"
-          class="hidden md:table"
           :columns="columns"
           :data="data"
           :loading="loading"
         >
           <template #loading>
-            <div class="flex justify-center py-6">
+            <div class="flex justify-center py-8">
               <UIcon
                 name="i-lucide-loader-circle"
                 class="size-5 animate-spin text-muted"
@@ -398,17 +350,72 @@ async function confirmDelete() {
             </div>
           </template>
         </UTable>
+      </div>
 
-        <div class="flex justify-center border-t border-default px-4 pt-4 md:justify-end">
-          <UPagination
-            :page="pagination.pageIndex + 1"
-            :items-per-page="pagination.pageSize"
-            :total="totalItems"
-            @update:page="changePage"
-          />
+      <div class="space-y-3 p-3 md:hidden">
+        <div
+          v-for="client in data"
+          :key="client.id"
+          class="ehs-card-soft p-4"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate font-semibold">
+                {{ client.name }}
+              </p>
+              <p class="truncate text-sm text-muted">
+                {{ client.email }}
+              </p>
+              <p class="text-sm text-muted">
+                {{ client.phone }}
+              </p>
+            </div>
+            <UBadge
+              :color="getStatusColor(client.status)"
+              variant="subtle"
+            >
+              {{ statusLabel(client.status || 'NEW') }}
+            </UBadge>
+          </div>
+
+          <p class="mt-2 line-clamp-2 text-sm text-muted">
+            {{ client.observations || '-' }}
+          </p>
+
+          <div class="mt-3 flex justify-end gap-1.5 border-t border-default/70 pt-3">
+            <UButton
+              size="xs"
+              icon="i-lucide-pencil"
+              color="primary"
+              variant="soft"
+              :label="$t('edit')"
+              @click="editClient(client)"
+            />
+            <UButton
+              size="xs"
+              icon="i-lucide-trash"
+              color="error"
+              variant="soft"
+              :label="$t('delete')"
+              @click="askDelete(client)"
+            />
+          </div>
         </div>
       </div>
+
+      <div class="flex flex-col items-center justify-between gap-3 border-t border-default px-4 py-3 sm:flex-row">
+        <p class="text-xs text-muted">
+          {{ totalItems }} {{ $t('client.items') }}
+        </p>
+        <UPagination
+          :page="pagination.pageIndex + 1"
+          :items-per-page="pagination.pageSize"
+          :total="totalItems"
+          @update:page="changePage"
+        />
+      </div>
     </div>
+
     <ClientModal
       ref="modalRef"
       :client="selectedClient"
@@ -416,32 +423,12 @@ async function confirmDelete() {
       @saved="refreshClients"
     />
 
-    <UModal
+    <ConfirmDialog
       v-model:open="deleteOpen"
-      class="max-w-md"
       :title="$t('client.deleteTitle')"
-    >
-      <template #body>
-        <p class="text-sm text-muted">
-          {{ $t('client.deleteDescription') }}
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            :label="$t('cancel')"
-            @click="deleteOpen = false"
-          />
-          <UButton
-            color="error"
-            :label="$t('common.confirmDelete')"
-            :loading="deleting"
-            @click="confirmDelete"
-          />
-        </div>
-      </template>
-    </UModal>
+      :description="$t('client.deleteDescription')"
+      :loading="deleting"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

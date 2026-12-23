@@ -18,6 +18,10 @@
     "clearFilters": "Limpar filtros",
     "confirmDelete": "Excluir"
   },
+  "nav": {
+    "menu": "Menu",
+    "account": "Conta"
+  },
   "auth": {
     "google": "Google",
     "github": "GitHub",
@@ -349,6 +353,7 @@
     "projectsActives": "Projetos ativos",
     "income": "Faturamento",
     "total": "Total",
+    "viewAll": "Ver todos",
     "noRecentBudgets": "Nenhum orçamento recente para exibir no momento.",
     "shortcutNewClient": "Cadastrar cliente e iniciar relacionamento.",
     "shortcutNewBudget": "Gerar proposta comercial em poucos passos.",

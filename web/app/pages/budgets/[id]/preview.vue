@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import SideBar from '~/components/SideBar.vue'
 import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import type { PaymentStatus } from '~/utils/types'
+
+definePageMeta({ layout: 'app' })
 
 const route = useRoute()
 const router = useRouter()
@@ -526,43 +527,38 @@ async function handleApprove() {
 </script>
 
 <template>
-  <div class="flex min-h-screen overflow-hidden">
-    <SideBar
-      active="budgets"
-      class="print:hidden"
-    />
-
-    <div class="mx-auto w-full max-w-6xl flex-1 p-4 md:p-10">
-      <div class="mb-6 flex flex-wrap items-start justify-between gap-3 print:mb-4">
-        <div>
-          <h1 class="ehs-page-title">
-            {{ budget?.title }}
-          </h1>
-          <p class="mt-1 text-sm text-muted">
-            {{ budget?.clientName || budget?.client }}
-          </p>
-        </div>
-
-        <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center print:hidden">
+  <div>
+    <div class="print:hidden">
+      <PageHeader
+        :title="budget?.title || ''"
+        :description="budget?.clientName || budget?.client || ''"
+      >
+        <template #actions>
           <UButton
             icon="i-lucide-chevron-left"
             color="neutral"
             variant="outline"
-            size="sm"
             :label="$t('budget.back')"
             @click="handleBack"
           />
           <UButton
             v-if="canSend"
             icon="i-lucide-send"
-            size="sm"
             :label="$t('budget.sendForApproval')"
             :loading="sending"
             @click="handleSend"
           />
           <UButton
+            v-if="shouldShowApprove"
+            icon="i-lucide-check"
+            :label="$t('budget.approve')"
+            :loading="approving"
+            @click="handleApprove"
+          />
+          <UButton
             icon="i-lucide-file-down"
-            size="sm"
+            :color="canSend || shouldShowApprove ? 'neutral' : 'primary'"
+            :variant="canSend || shouldShowApprove ? 'outline' : 'solid'"
             :label="$t('budget.generatePdf')"
             :loading="exportingPdf"
             @click="handleGeneratePdf"
@@ -571,36 +567,124 @@ async function handleApprove() {
             icon="i-lucide-message-circle"
             color="neutral"
             variant="outline"
-            size="sm"
             :label="$t('budget.sendWhatsApp')"
             :loading="sharingWhatsApp"
             @click="handleShareWhatsApp"
           />
+        </template>
+      </PageHeader>
+    </div>
+
+    <div class="mx-auto max-w-[980px] space-y-4">
+      <UCard
+        v-if="approvalUrl"
+        class="print:hidden"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="ehs-section-title">
+              {{ $t('budget.approvalLinkTitle') }}
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+              {{ $t('budget.approvalLinkHint') }}
+            </p>
+            <p class="mt-2 truncate text-sm font-medium text-primary">
+              {{ approvalUrl }}
+            </p>
+          </div>
           <UButton
-            v-if="shouldShowApprove"
-            icon="i-lucide-check"
+            icon="i-lucide-link"
             size="sm"
-            :label="$t('budget.approve')"
-            :loading="approving"
-            @click="handleApprove"
+            :label="copiedLink ? $t('budget.linkCopied') : $t('budget.copyApprovalLink')"
+            @click="copyApprovalLink()"
           />
         </div>
-      </div>
+      </UCard>
+
+      <UCard class="print:hidden">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="ehs-section-title">
+                {{ $t('payment.title') }}
+              </h2>
+              <PaymentStatusBadge
+                :status="paymentStatus"
+                :show-none="true"
+              />
+            </div>
+            <p class="mt-1 text-sm text-muted">
+              {{ $t('payment.hint') }}
+            </p>
+
+            <template v-if="budget?.paymentUrl">
+              <p class="mt-2 break-all text-sm font-medium text-primary">
+                {{ budget.paymentUrl }}
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <UButton
+                  icon="i-lucide-copy"
+                  size="sm"
+                  color="neutral"
+                  variant="outline"
+                  :label="copiedPaymentLink ? $t('payment.linkCopied') : $t('payment.copyLink')"
+                  @click="copyPaymentLink()"
+                />
+                <UButton
+                  icon="i-lucide-external-link"
+                  size="sm"
+                  color="neutral"
+                  variant="outline"
+                  :label="$t('payment.openLink')"
+                  :to="budget.paymentUrl"
+                  target="_blank"
+                />
+              </div>
+            </template>
+
+            <p
+              v-if="paymentStatus === 'PAID' && paidAtLabel"
+              class="mt-2 text-sm font-medium text-success"
+            >
+              {{ $t('payment.paidAtLabel') }}: {{ paidAtLabel }}
+            </p>
+            <p
+              v-else-if="canGeneratePaymentLink && !budget?.paymentUrl"
+              class="mt-2 text-sm text-muted"
+            >
+              {{ $t('payment.generateHint') }}
+            </p>
+          </div>
+
+          <div
+            v-if="showGeneratePaymentLink"
+            class="flex shrink-0 flex-wrap gap-2"
+          >
+            <UButton
+              icon="i-lucide-credit-card"
+              size="sm"
+              :label="['CANCELED', 'EXPIRED'].includes(paymentStatus) ? $t('payment.regenerateLink') : $t('payment.generateLink')"
+              :loading="generatingPaymentLink"
+              @click="handleGeneratePaymentLink"
+            />
+          </div>
+        </div>
+      </UCard>
 
       <div
         id="budget-pdf"
-        class="ehs-card mx-auto max-w-[980px] p-4 text-default md:p-8"
+        class="ehs-card overflow-hidden text-default"
       >
-        <div class="mb-6 border-b border-default pb-5">
+        <div class="border-b border-default p-5 md:p-8">
           <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+            <div class="min-w-0">
+              <p class="ehs-eyebrow">
                 {{ $t('budget.documentLabel') }}
               </p>
-              <h2 class="mt-2 ehs-page-title !text-2xl">
+              <h2 class="mt-2 font-heading text-3xl font-semibold leading-tight tracking-[-0.02em]">
                 {{ budget?.title }}
               </h2>
-              <p class="mt-1 text-sm text-muted">
+              <p class="mt-1.5 text-sm text-muted">
                 {{ budget?.clientName || budget?.client }}
               </p>
             </div>
@@ -623,252 +707,143 @@ async function handleApprove() {
           </div>
         </div>
 
-        <UPageGrid class="mb-6">
-          <UPageCard
-            :title="$t('budget.status')"
-            :description="statusLabel(budget?.status)"
-            icon="i-lucide-flag"
-          />
-          <UPageCard
-            :title="$t('budget.total')"
-            :description="formatCurrency(budget?.total ?? subtotal)"
-            icon="i-lucide-wallet-cards"
-          />
-          <UPageCard
-            :title="$t('budget.validate')"
-            :description="`${budget?.validate ?? 0} ${$t('budget.validForDays')}`"
-            icon="i-lucide-calendar-days"
-          />
-          <UPageCard
-            :title="$t('budget.items')"
-            :description="`${budget?.items?.length ?? 0}`"
-            icon="i-lucide-list-ordered"
-          />
-        </UPageGrid>
-
-        <UCard
-          v-if="approvalUrl"
-          class="mb-6"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="ehs-section-title">
-                {{ $t('budget.approvalLinkTitle') }}
-              </h2>
-              <p class="mt-1 text-sm text-muted">
-                {{ $t('budget.approvalLinkHint') }}
-              </p>
-              <p class="mt-2 truncate text-sm font-medium text-primary">
-                {{ approvalUrl }}
-              </p>
-            </div>
-            <UButton
-              icon="i-lucide-link"
-              size="sm"
-              :label="copiedLink ? $t('budget.linkCopied') : $t('budget.copyApprovalLink')"
-              @click="copyApprovalLink()"
-            />
+        <div class="grid grid-cols-2 gap-3 border-b border-default p-5 md:grid-cols-4 md:p-8">
+          <div class="ehs-card-soft p-4">
+            <p class="ehs-eyebrow">
+              {{ $t('budget.status') }}
+            </p>
+            <p class="mt-1.5 text-sm font-semibold">
+              {{ statusLabel(budget?.status) }}
+            </p>
           </div>
-        </UCard>
+          <div class="ehs-card-soft p-4">
+            <p class="ehs-eyebrow">
+              {{ $t('budget.total') }}
+            </p>
+            <p class="mt-1.5 font-heading text-lg font-semibold tabular-nums">
+              {{ formatCurrency(budget?.total ?? subtotal) }}
+            </p>
+          </div>
+          <div class="ehs-card-soft p-4">
+            <p class="ehs-eyebrow">
+              {{ $t('budget.validate') }}
+            </p>
+            <p class="mt-1.5 text-sm font-semibold">
+              {{ budget?.validate ?? 0 }} {{ $t('budget.validForDays') }}
+            </p>
+          </div>
+          <div class="ehs-card-soft p-4">
+            <p class="ehs-eyebrow">
+              {{ $t('budget.items') }}
+            </p>
+            <p class="mt-1.5 text-sm font-semibold">
+              {{ budget?.items?.length ?? 0 }}
+            </p>
+          </div>
+        </div>
 
-        <UCard class="mb-6">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="ehs-section-title">
-                  {{ $t('payment.title') }}
-                </h2>
-                <PaymentStatusBadge
-                  :status="paymentStatus"
-                  :show-none="true"
-                />
-              </div>
-              <p class="mt-1 text-sm text-muted">
-                {{ $t('payment.hint') }}
-              </p>
+        <div class="space-y-8 p-5 md:p-8">
+          <section>
+            <h2 class="ehs-section-title">
+              {{ $t('budget.previewTitle') }}
+            </h2>
 
-              <template v-if="budget?.paymentUrl">
-                <p class="mt-2 break-all text-sm font-medium text-primary">
-                  {{ budget.paymentUrl }}
-                </p>
-                <div class="mt-3 flex flex-wrap gap-2">
-                  <UButton
-                    icon="i-lucide-copy"
-                    size="sm"
-                    color="neutral"
-                    variant="outline"
-                    :label="copiedPaymentLink ? $t('payment.linkCopied') : $t('payment.copyLink')"
-                    @click="copyPaymentLink()"
-                  />
-                  <UButton
-                    icon="i-lucide-external-link"
-                    size="sm"
-                    color="neutral"
-                    variant="outline"
-                    :label="$t('payment.openLink')"
-                    :to="budget.paymentUrl"
-                    target="_blank"
-                  />
-                </div>
-              </template>
-
-              <p
-                v-if="paymentStatus === 'PAID' && paidAtLabel"
-                class="mt-2 text-sm font-medium text-success"
-              >
-                {{ $t('payment.paidAtLabel') }}: {{ paidAtLabel }}
-              </p>
-              <p
-                v-else-if="canGeneratePaymentLink && !budget?.paymentUrl"
-                class="mt-2 text-sm text-muted"
-              >
-                {{ $t('payment.generateHint') }}
-              </p>
-            </div>
-
-            <div
-              v-if="showGeneratePaymentLink"
-              class="flex shrink-0 flex-wrap gap-2"
+            <p
+              v-if="budget?.description"
+              class="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted"
             >
-              <UButton
-                icon="i-lucide-credit-card"
-                size="sm"
-                :label="['CANCELED', 'EXPIRED'].includes(paymentStatus) ? $t('payment.regenerateLink') : $t('payment.generateLink')"
-                :loading="generatingPaymentLink"
-                @click="handleGeneratePaymentLink"
-              />
-            </div>
-          </div>
-        </UCard>
-
-        <div class="mb-6 grid gap-6 xl:grid-cols-3">
-          <UCard class="xl:col-span-2">
-            <template #header>
-              <div class="flex items-center justify-between gap-2">
-                <h2 class="ehs-section-title">
-                  {{ $t('budget.previewTitle') }}
-                </h2>
-              </div>
-            </template>
-
-            <p class="mb-4 whitespace-pre-line text-sm text-muted">
-              {{ budget?.description }}
+              {{ budget.description }}
             </p>
 
             <div
               v-if="!budget?.items?.length"
-              class="ehs-empty p-4 text-sm"
+              class="ehs-empty mt-4 p-4 text-sm"
             >
               {{ $t('budget.noItems') }}
             </div>
 
             <div
               v-else
-              class="overflow-x-auto"
+              class="mt-4 overflow-x-auto rounded-xl border border-default"
             >
               <table class="w-full min-w-[680px] text-left text-sm">
-                <thead>
-                  <tr class="border-b border-default">
-                    <th class="py-2 pr-3 font-semibold">
+                <thead class="border-b border-default bg-[color-mix(in_srgb,var(--ui-ehs-surface-2)_55%,transparent)]">
+                  <tr>
+                    <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       {{ $t('budget.itemName') }}
                     </th>
-                    <th class="py-2 pr-3 font-semibold">
+                    <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       {{ $t('budget.itemDescription') }}
                     </th>
-                    <th class="py-2 pr-3 text-right font-semibold">
+                    <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       {{ $t('budget.quantity') }}
                     </th>
-                    <th class="py-2 pr-3 text-right font-semibold">
+                    <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       {{ $t('budget.price') }}
                     </th>
-                    <th class="py-2 text-right font-semibold">
+                    <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       {{ $t('budget.total') }}
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-default/70">
                   <tr
                     v-for="(item, index) in budget.items"
                     :key="`${item.name}-${index}`"
-                    class="border-b border-default/60"
                   >
-                    <td class="py-3 pr-3 font-medium">
+                    <td class="px-4 py-3.5 pr-3 font-medium">
                       {{ item.name }}
                     </td>
-                    <td class="py-3 pr-3 text-muted">
+                    <td class="px-4 py-3.5 pr-3 text-muted">
                       {{ item.description }}
                     </td>
-                    <td class="py-3 pr-3 text-right">
+                    <td class="px-4 py-3.5 pr-3 text-right tabular-nums">
                       {{ item.quantity }}
                     </td>
-                    <td class="py-3 pr-3 text-right">
+                    <td class="px-4 py-3.5 pr-3 text-right tabular-nums">
                       {{ formatCurrency(item.price) }}
                     </td>
-                    <td class="py-3 text-right font-semibold">
+                    <td class="px-4 py-3.5 text-right font-semibold tabular-nums">
                       {{ formatCurrency(itemTotal(item.quantity, item.price)) }}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-          </UCard>
 
-          <UCard>
-            <template #header>
-              <h2 class="ehs-section-title">
-                {{ $t('budget.total') }}
-              </h2>
-            </template>
-
-            <div class="space-y-3">
-              <div class="flex items-center justify-between text-sm">
+            <div class="mt-5 flex flex-col items-end gap-1.5">
+              <div class="flex w-full max-w-xs items-center justify-between text-sm">
                 <span class="text-muted">{{ $t('budget.subtotal') }}</span>
-                <span class="font-medium">{{ formatCurrency(subtotal) }}</span>
+                <span class="font-medium tabular-nums">{{ formatCurrency(subtotal) }}</span>
               </div>
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-muted">{{ $t('budget.status') }}</span>
-                <UBadge
-                  :color="getStatusColor(budget?.status)"
-                  variant="subtle"
-                >
-                  {{ statusLabel(budget?.status) }}
-                </UBadge>
-              </div>
-              <USeparator />
-              <div class="flex items-center justify-between">
+              <div class="mt-1 flex w-full max-w-xs items-center justify-between border-t border-default pt-2.5">
                 <span class="font-semibold">{{ $t('budget.total') }}</span>
-                <span class="text-xl font-bold">
+                <span class="font-heading text-2xl font-semibold tabular-nums">
                   {{ formatCurrency(budget?.total ?? subtotal) }}
                 </span>
               </div>
             </div>
-          </UCard>
-        </div>
+          </section>
 
-        <div class="grid gap-6 xl:grid-cols-2">
-          <UCard>
-            <template #header>
+          <div class="grid gap-8 border-t border-default pt-6 md:grid-cols-2">
+            <section>
               <h2 class="ehs-section-title">
                 {{ $t('budget.terms') }}
               </h2>
-            </template>
+              <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">
+                {{ budget?.terms || $t('budget.noTerms') }}
+              </p>
+            </section>
 
-            <p class="whitespace-pre-line text-sm text-muted">
-              {{ budget?.terms || $t('budget.noTerms') }}
-            </p>
-          </UCard>
-
-          <UCard>
-            <template #header>
+            <section>
               <h2 class="ehs-section-title">
                 {{ $t('budget.observations') }}
               </h2>
-            </template>
-
-            <p class="whitespace-pre-line text-sm text-muted">
-              {{ budget?.observations || $t('budget.noObservations') }}
-            </p>
-          </UCard>
+              <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">
+                {{ budget?.observations || $t('budget.noObservations') }}
+              </p>
+            </section>
+          </div>
         </div>
       </div>
     </div>
