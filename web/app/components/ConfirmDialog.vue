@@ -5,10 +5,12 @@ withDefaults(defineProps<{
   title: string
   description: string
   confirmLabel?: string
+  confirmColor?: 'primary' | 'error'
   loading?: boolean
   icon?: string
 }>(), {
-  icon: 'i-lucide-triangle-alert'
+  icon: 'i-lucide-triangle-alert',
+  confirmColor: 'error'
 })
 
 const emit = defineEmits<{
@@ -46,7 +48,7 @@ const emit = defineEmits<{
           @click="open = false"
         />
         <UButton
-          color="error"
+          :color="confirmColor"
           :label="confirmLabel || $t('common.confirmDelete')"
           :loading="loading"
           @click="emit('confirm')"

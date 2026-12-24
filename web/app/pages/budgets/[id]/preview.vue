@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
+import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import type { PaymentStatus } from '~/utils/types'
 
 definePageMeta({ layout: 'app' })
@@ -16,6 +17,8 @@ const approving = ref(false)
 const sending = ref(false)
 const copiedLink = ref(false)
 const copiedPaymentLink = ref(false)
+const regeneratingLink = ref(false)
+const confirmRegenerateLink = ref(false)
 const generatingPaymentLink = ref(false)
 const exportingPdf = ref(false)
 const sharingWhatsApp = ref(false)
@@ -29,6 +32,13 @@ const approvalUrl = computed(() => {
   const base = runtimeConfig.app.baseURL || '/'
   const normalizedBase = base.endsWith('/') ? base : `${base}/`
   return `${window.location.origin}${normalizedBase}approval/${budget.value.approvalToken}`
+})
+
+const approvalExpiresAtLabel = computed(() => {
+  if (!budget.value?.approvalTokenExpiresAt) return ''
+  const date = new Date(budget.value.approvalTokenExpiresAt)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date)
 })
 
 function handleBack() {
@@ -402,6 +412,35 @@ async function copyApprovalLink(silent = false) {
   }
 }
 
+async function handleRegenerateApprovalLink() {
+  if (!budget.value || regeneratingLink.value) return
+
+  regeneratingLink.value = true
+  try {
+    const { data } = await $budgetService.regenerateApprovalToken(budgetId)
+    budget.value = { ...budget.value, ...data }
+    confirmRegenerateLink.value = false
+    copiedLink.value = false
+
+    toast.add({
+      title: $t('success'),
+      description: $t('budget.linkRegenerated'),
+      icon: 'i-lucide-link',
+      color: 'success'
+    })
+  } catch (e) {
+    console.error(e)
+    toast.add({
+      title: $t('attention'),
+      description: $t('errors.saveError'),
+      icon: 'i-lucide-alert-triangle',
+      color: 'error'
+    })
+  } finally {
+    regeneratingLink.value = false
+  }
+}
+
 async function copyPaymentLink(silent = false) {
   if (!budget.value?.paymentUrl || !import.meta.client) return
 
@@ -591,13 +630,30 @@ async function handleApprove() {
             <p class="mt-2 truncate text-sm font-medium text-primary">
               {{ approvalUrl }}
             </p>
+            <p
+              v-if="approvalExpiresAtLabel"
+              class="mt-1 text-xs text-muted"
+            >
+              {{ $t('budget.approvalLinkExpiresAt') }}: {{ approvalExpiresAtLabel }}
+            </p>
           </div>
-          <UButton
-            icon="i-lucide-link"
-            size="sm"
-            :label="copiedLink ? $t('budget.linkCopied') : $t('budget.copyApprovalLink')"
-            @click="copyApprovalLink()"
-          />
+          <div class="flex shrink-0 flex-wrap gap-2">
+            <UButton
+              icon="i-lucide-link"
+              size="sm"
+              :label="copiedLink ? $t('budget.linkCopied') : $t('budget.copyApprovalLink')"
+              @click="copyApprovalLink()"
+            />
+            <UButton
+              icon="i-lucide-refresh-cw"
+              size="sm"
+              color="neutral"
+              variant="outline"
+              :label="$t('budget.regenerateLink')"
+              :loading="regeneratingLink"
+              @click="confirmRegenerateLink = true"
+            />
+          </div>
         </div>
       </UCard>
 
@@ -847,5 +903,15 @@ async function handleApprove() {
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      v-model:open="confirmRegenerateLink"
+      :title="$t('budget.regenerateLinkTitle')"
+      :description="$t('budget.regenerateLinkDescription')"
+      :confirm-label="$t('budget.regenerateLink')"
+      confirm-color="primary"
+      :loading="regeneratingLink"
+      @confirm="handleRegenerateApprovalLink"
+    />
   </div>
 </template>

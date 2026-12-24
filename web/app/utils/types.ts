@@ -68,6 +68,7 @@ export type Budget = {
   client: string
   clientName?: string
   approvalToken?: string
+  approvalTokenExpiresAt?: string | null
   validate: number
   items: Item[]
   terms?: string
