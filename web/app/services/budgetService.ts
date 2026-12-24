@@ -25,6 +25,9 @@ export interface BudgetService {
 
   /** Gera ou reaproveita o link de pagamento Stripe do orçamento. */
   createPaymentLink(id: string): Promise<DefaultResponse<Budget>>
+
+  /** Rotaciona o token do link público de aprovação, invalidando o anterior. */
+  regenerateApprovalToken(id: string): Promise<DefaultResponse<Budget>>
 }
 
 export default function budgetService({ apiUrl }: BudgetServiceOptions): BudgetService {
@@ -101,6 +104,15 @@ export default function budgetService({ apiUrl }: BudgetServiceOptions): BudgetS
 
     async createPaymentLink(id: string): Promise<DefaultResponse<Budget>> {
       return await apiFetch(`${apiUrl}budgets/${id}/payment-link`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'POST'
+      })
+    },
+
+    async regenerateApprovalToken(id: string): Promise<DefaultResponse<Budget>> {
+      return await apiFetch(`${apiUrl}budgets/${id}/approval-token/regenerate`, {
         headers: {
           Authorization: 'Bearer ' + getTokenCookie().value?.token
         },

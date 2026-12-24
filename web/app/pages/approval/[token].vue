@@ -10,8 +10,14 @@ const token = String(route.params.token || '')
 const budget = ref<Budget | null>(null)
 const loading = ref(true)
 const loadFailed = ref(false)
+const linkExpired = ref(false)
 const deciding = ref(false)
 const refreshing = ref(false)
+
+function getErrorStatus(e: unknown) {
+  const error = e as { statusCode?: number, status?: number, response?: { status?: number } }
+  return error?.statusCode ?? error?.response?.status ?? error?.status
+}
 
 async function loadBudget() {
   try {
@@ -19,20 +25,29 @@ async function loadBudget() {
     budget.value = data
   } catch (e) {
     console.error(e)
-    loadFailed.value = true
+    if (getErrorStatus(e) === 410) {
+      linkExpired.value = true
+    } else {
+      loadFailed.value = true
+    }
   } finally {
     loading.value = false
   }
 }
 
 async function refreshBudget(silent = true) {
-  if (refreshing.value || loadFailed.value) return
+  if (refreshing.value || loadFailed.value || linkExpired.value) return
   refreshing.value = true
   try {
     const { data } = await $budgetService.findPublic(token)
     budget.value = data
   } catch (e) {
     console.error(e)
+    if (getErrorStatus(e) === 410) {
+      linkExpired.value = true
+      budget.value = null
+      return
+    }
     if (!silent) {
       toast.add({
         title: $t('attention'),
@@ -155,6 +170,11 @@ async function decide(status: 'APPROVED' | 'DENY') {
     })
   } catch (e) {
     console.error(e)
+    if (getErrorStatus(e) === 410) {
+      linkExpired.value = true
+      budget.value = null
+      return
+    }
     toast.add({
       title: $t('attention'),
       description: $t('approval.decisionError'),
@@ -181,20 +201,20 @@ async function decide(status: 'APPROVED' | 'DENY') {
     </div>
 
     <div
-      v-else-if="loadFailed || !budget"
+      v-else-if="loadFailed || linkExpired || !budget"
       class="ehs-card p-8 text-center md:p-12"
     >
       <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-elevated">
         <UIcon
-          name="i-lucide-link-2-off"
+          :name="linkExpired ? 'i-lucide-clock-alert' : 'i-lucide-link-2-off'"
           class="size-6 text-muted"
         />
       </div>
       <h1 class="mt-4 ehs-page-title">
-        {{ $t('approval.invalidTitle') }}
+        {{ linkExpired ? $t('approval.expiredTitle') : $t('approval.invalidTitle') }}
       </h1>
       <p class="mx-auto mt-2 max-w-md text-sm text-muted">
-        {{ $t('approval.invalidDescription') }}
+        {{ linkExpired ? $t('approval.expiredDescription') : $t('approval.invalidDescription') }}
       </p>
     </div>
 

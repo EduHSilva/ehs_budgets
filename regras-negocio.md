@@ -47,15 +47,23 @@
     `CANCEL` são finais: só aceitam `CANCEL` ou exclusão.
   - `?status=` inválido na listagem retorna 400.
 - Link público de aprovação:
-  - Cada orçamento recebe um `approvalToken` (UUID) imutável na criação. Orçamentos
-    antigos sem token ganham um na primeira edição/envio.
+  - Cada orçamento recebe um `approvalToken` (UUID) gerado na criação (orçamentos antigos
+    recebem token por backfill/edição). O dono pode rotacionar o token em
+    `POST /budgets/{id}/approval-token/regenerate`, invalidando o link anterior e
+    recalculando a expiração.
   - O token dá acesso sem login a `GET /budgets/public/{token}` (leitura) e
     `POST /budgets/public/{token}/decision` com `{"status":"APPROVED"|"DENY"}`.
+  - O link expira em `approvalTokenExpiresAt` (validade do orçamento em dias; fallback
+    `BUDGETS_PUBLIC_LINK_TTL_DAYS`, padrão 30). Link expirado → 410. As rotas públicas
+    têm rate limit por IP (`BUDGETS_PUBLIC_RATE_LIMIT_PER_MINUTE`, padrão 60/min;
+    excedente → 429).
   - A decisão pública só vale a partir de `WAITING` (ou `SEND` legado) e apenas para
     `APPROVED`/`DENY`; repetir a decisão retorna 400. Token inexistente → 404.
   - O prestador também pode aprovar pelo preview (botão "Aprovar" em `WAITING`/`SEND`).
   - No front o link é montado sobre a origem atual + `approval/{token}` e aparece no
-    preview, no PDF (clicável) e na mensagem do WhatsApp.
+    preview (com validade e botão "Gerar novo link" com confirmação), no PDF (clicável)
+    e na mensagem do WhatsApp. A página pública distingue link expirado (410) de link
+    inválido.
 - Cobrança por link de pagamento (Stripe):
   - Campos de pagamento no orçamento: `paymentStatus` (`NONE`, `PENDING`, `PAID`,
     `CANCELED`, `EXPIRED`, padrão `NONE`), `paymentUrl`, `paymentLinkId` e `paidAt`.
@@ -67,6 +75,10 @@
   - O link aparece no preview (status, copiar/abrir, data de pagamento, PDF e WhatsApp)
     e na página pública de aprovação, onde o cliente clica em "Pagar agora" e retorna
     para a mesma página após o checkout; o webhook do Stripe confirma o pagamento.
+  - O link `ACTIVE` do Stripe expira após `PAYMENTS_LINK_TTL_DAYS` (padrão 7 dias) e os
+    eventos `checkout.session.expired`/`async_payment_failed` podem marcar o pagamento
+    como `EXPIRED`/`CANCELED`; nesses estados o preview e a página pública orientam a
+    pedir/gerar um novo link (o botão "Gerar novo link" aparece quando `CANCELED`/`EXPIRED`).
   - A lista de orçamentos tem filtro por status de pagamento (`GET /budgets?paymentStatus=`)
     e badges de pagamento aparecem na lista, no kanban, no dashboard e no preview/página
     pública.
