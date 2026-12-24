@@ -130,7 +130,13 @@
 
 ## Conta e preferências
 
-- A tela de Conta lê `GET /users/{id}` e salva nome/e-mail em `PUT /users/{id}`.
+- A tela de Conta lê `GET /users/{id}` e salva nome/e-mail em `PUT /users/{id}`. O CPF
+  (quando retornado) é exibido somente leitura.
+- Seção **Conta Google** na tela de Conta: mostra "vinculada" com o `googleEmail` ou
+  "não vinculada"; permite **Vincular Google** (envia o ID token ao `POST /users/auth/google/link`)
+  e **Desvincular** com confirmação (`DELETE /users/auth/google/unlink`), atualizando o
+  usuário via `/users/auth/me`. Erros do backend são exibidos (inclusive 409 de conta sem
+  senha local ao desvincular: "Defina uma senha antes de desvincular o Google...").
 - O idioma da interface é a preferência persistida (cookie do i18n) e define a moeda.
 - A antiga tela "Gerais" foi removida; a entrada de configurações aponta direto para a Conta.
 
@@ -138,4 +144,15 @@
 
 - O login usa `app: BUDGETS`; o cadastro cria a conta com role `BUDGETS` e empresa
   automática.
+- O cadastro exige CPF válido e único (11 dígitos, armazenado só com números; validado
+  também no cliente). CPF inválido → 400 `CPF inválido: informe 11 dígitos válidos`;
+  CPF já cadastrado → 409 `CPF já cadastrado`. O front exibe a mensagem do backend.
+- O cadastro pode opcionalmente vincular uma conta Google (`tokenGmail` = ID token Google
+  obtido no seletor Google): token inválido → 400; Google já vinculado a outro usuário → 409.
+- O login com Google só funciona para conta que já tem Google vinculado (pelo `sub` do
+  Google); não cria conta e não valida pelo e-mail. Conta não vinculada → 401
+  `Conta Google não vinculada. Entre com e-mail e senha e vincule o Google no seu perfil.`
+  O front mostra essa orientação e não limpa sessão nem auto-provisiona conta.
+- Login, `/users/auth/me` e troca de senha retornam `cpf`, `googleLinked` e `googleEmail`
+  no usuário autenticado.
 - A conta nova nasce `WAITING_CONFIRMATION` e precisa do e-mail de confirmação.

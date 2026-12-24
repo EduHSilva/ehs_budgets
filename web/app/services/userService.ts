@@ -1,6 +1,7 @@
 import type { DefaultResponse, User, UserDetails } from '~/utils/types'
 import { getTokenCookie } from '~/utils/util'
 import { apiFetch } from '~/utils/apiFetch'
+import { onlyDigits } from '~/utils/cpf'
 
 export interface UserServiceOptions {
   apiUrl: string | unknown
@@ -16,16 +17,26 @@ export interface UserService {
 
   getUser(): Promise<DefaultResponse<User>>
 
-  register(username: string, email: string, password: string): Promise<DefaultResponse<User>>
+  register(
+    username: string,
+    email: string,
+    password: string,
+    cpf: string,
+    tokenGmail?: string | null
+  ): Promise<DefaultResponse<void>>
 
   findById(id: string): Promise<DefaultResponse<UserDetails>>
 
   update(id: string, payload: UserUpdatePayload): Promise<DefaultResponse<UserDetails>>
+
+  linkGoogle(tokenGmail: string): Promise<DefaultResponse<void>>
+
+  unlinkGoogle(): Promise<DefaultResponse<void>>
 }
 
 export default function userService({ apiUrl }: UserServiceOptions): UserService {
   return {
-    async login(email: string, password: string, tokenGmail: string): Promise<DefaultResponse<User>> {
+    async login(email: string | null, password: string | null, tokenGmail: string | null): Promise<DefaultResponse<User>> {
       return await apiFetch(`${apiUrl}auth/login`, {
         method: 'POST',
         body: { email, password, tokenGmail, app: 'BUDGETS' }
@@ -40,10 +51,29 @@ export default function userService({ apiUrl }: UserServiceOptions): UserService
       })
     },
 
-    async register(username: string, email: string, password: string) {
+    async register(
+      username: string,
+      email: string,
+      password: string,
+      cpf: string,
+      tokenGmail?: string | null
+    ) {
+      const body: Record<string, unknown> = {
+        username,
+        email,
+        password,
+        cpf: onlyDigits(cpf),
+        role: 'BUDGETS'
+      }
+
+      const googleToken = tokenGmail?.trim()
+      if (googleToken) {
+        body.tokenGmail = googleToken
+      }
+
       return await apiFetch(`${apiUrl}auth/register`, {
         method: 'POST',
-        body: { username, email, password, role: 'BUDGETS' }
+        body
       })
     },
 
@@ -62,6 +92,25 @@ export default function userService({ apiUrl }: UserServiceOptions): UserService
         },
         method: 'PUT',
         body: payload
+      })
+    },
+
+    async linkGoogle(tokenGmail: string): Promise<DefaultResponse<void>> {
+      return await apiFetch(`${apiUrl}auth/google/link`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'POST',
+        body: { tokenGmail }
+      })
+    },
+
+    async unlinkGoogle(): Promise<DefaultResponse<void>> {
+      return await apiFetch(`${apiUrl}auth/google/unlink`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'DELETE'
       })
     }
   }

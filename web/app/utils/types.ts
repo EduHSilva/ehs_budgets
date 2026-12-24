@@ -19,6 +19,9 @@ export type User = {
   lastLogin?: string
   roles?: string[]
   apps?: string[]
+  cpf?: string | null
+  googleLinked?: boolean
+  googleEmail?: string | null
 }
 
 export type UserDetails = {
@@ -29,6 +32,7 @@ export type UserDetails = {
   status?: string
   roles?: string[]
   companyName?: string | null
+  cpf?: string | null
 }
 
 export type Client = {

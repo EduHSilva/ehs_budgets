@@ -3,81 +3,34 @@ import * as z from 'zod'
 import type { FormSubmitEvent, AuthFormField } from '@nuxt/ui'
 import { useUser } from '~/plugins/userService'
 import { getTokenCookie } from '~/utils/util'
+import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiFetch'
+import { promptGoogleCredential } from '~/utils/googleAuth'
 
 const toast = useToast()
 const config = useRuntimeConfig()
 
-type GoogleTokenResponse = {
-  credential?: string
-}
-
-type GoogleWindow = Window & {
-  google?: {
-    accounts?: {
-      id?: {
-        initialize: (options: {
-          client_id: string
-          callback: (response: GoogleTokenResponse) => void
-          error_callback?: (error: unknown) => void
-          auto_select?: boolean
-          use_fedcm_for_prompt?: boolean
-          cancel_on_tap_outside?: boolean
-        }) => void
-        prompt: () => void
-      }
-    }
-  }
-}
-
-async function ensureGoogleScriptLoaded() {
-  if (!import.meta.client) return false
-  const w = window as GoogleWindow
-  if (w.google?.accounts?.id) return true
-
-  const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]')
-  if (existing) {
-    await new Promise<void>(resolve => existing.addEventListener('load', () => resolve(), { once: true }))
-    return Boolean((window as GoogleWindow).google?.accounts?.id)
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.async = true
-    script.defer = true
-    script.onload = () => resolve()
-    script.onerror = () => reject(new Error('Failed to load Google script'))
-    document.head.appendChild(script)
+function handleGooglePromptError(error: unknown) {
+  console.error(error)
+  toast.add({
+    title: $t('attention'),
+    description: $t('auth.googlePromptError'),
+    icon: 'i-lucide-alert-triangle',
+    color: 'error'
   })
-
-  return Boolean((window as GoogleWindow).google?.accounts?.id)
 }
 
-async function handleGoogleProviderLogin() {
-  if (!import.meta.client) return
+function handleGoogleProviderLogin() {
   const clientId = config.public.googleClientId
   if (!clientId) {
     console.error('Missing NUXT_PUBLIC_GOOGLE_CLIENT_ID')
     return
   }
 
-  const loaded = await ensureGoogleScriptLoaded()
-  if (!loaded) return
-
-  const w = window as GoogleWindow
-  w.google?.accounts?.id?.initialize({
-    client_id: clientId,
-    callback: (response) => {
-      const token = response.credential
-      if (!token) return
-      login(null, null, token)
-    },
-    auto_select: false,
-    use_fedcm_for_prompt: false,
-    cancel_on_tap_outside: true
-  })
-
-  w.google?.accounts?.id?.prompt()
+  void promptGoogleCredential(
+    clientId,
+    token => login(null, null, token),
+    handleGooglePromptError
+  )
 }
 
 const fields: AuthFormField[] = [{
@@ -137,9 +90,19 @@ async function login(email: string | null, password: string | null, tokenGmail: 
     navigateTo('/dashboard')
   } catch (e) {
     console.error(e)
+    const status = getApiErrorStatus(e)
+    if (tokenGmail && status === 401) {
+      toast.add({
+        title: $t('auth.googleNotLinkedTitle'),
+        description: $t('auth.googleNotLinked'),
+        icon: 'i-lucide-unlink',
+        color: 'warning'
+      })
+      return
+    }
     toast.add({
       title: $t('attention'),
-      description: $t('errors.loginError'),
+      description: tokenGmail ? getApiErrorMessage(e, $t('errors.loginError')) : $t('errors.loginError'),
       icon: 'i-lucide-alert-triangle',
       color: 'error'
     })
