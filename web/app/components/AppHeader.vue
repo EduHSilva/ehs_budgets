@@ -33,7 +33,8 @@ const navigation = computed<NavigationMenuItem[]>(() => [
   { label: t('budgets'), to: '/budgets', icon: 'i-lucide-notebook' },
   { label: t('kanban.title'), to: '/kanban', icon: 'i-lucide-kanban' },
   { label: t('reminders'), to: '/reminders', icon: 'i-lucide-bell-dot' },
-  { label: t('account'), to: '/settings/account', icon: 'i-lucide-circle-user' }
+  { label: t('account'), to: '/settings/account', icon: 'i-lucide-circle-user' },
+  { label: t('nav.payments'), to: '/settings/payments', icon: 'i-lucide-wallet' }
 ])
 
 const section = computed(() => {
@@ -43,6 +44,7 @@ const section = computed(() => {
   if (path.startsWith('/budgets')) return { label: t('budgets'), icon: 'i-lucide-notebook' }
   if (path.startsWith('/kanban')) return { label: t('kanban.title'), icon: 'i-lucide-kanban' }
   if (path.startsWith('/reminders')) return { label: t('reminders'), icon: 'i-lucide-bell-dot' }
+  if (path.startsWith('/settings/payments')) return { label: t('nav.payments'), icon: 'i-lucide-wallet' }
   if (path.startsWith('/settings')) return { label: t('accountPage.title'), icon: 'i-lucide-circle-user' }
   return { label: t('dashboard'), icon: 'i-lucide-house' }
 })
@@ -60,6 +62,7 @@ function openPrivacy() {
 
 const userMenuItems = computed<DropdownMenuItem[]>(() => [
   { label: t('account'), icon: 'i-lucide-circle-user', to: '/settings/account' },
+  { label: t('nav.payments'), icon: 'i-lucide-wallet', to: '/settings/payments' },
   { label: t('privacyPolicy'), icon: 'i-lucide-shield-check', onSelect: openPrivacy },
   { type: 'separator' },
   { label: t('logout'), icon: 'i-lucide-log-out', color: 'error', onSelect: handleLogout }

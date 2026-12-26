@@ -21,7 +21,8 @@
   },
   "nav": {
     "menu": "Menu",
-    "account": "Account"
+    "account": "Account",
+    "payments": "Payments"
   },
   "auth": {
     "google": "Google",
@@ -336,7 +337,7 @@
     "column": "Payment",
     "filter": "Payment status",
     "filterAll": "All payments",
-    "hint": "Generate a Stripe link so the client can pay online. The status updates automatically after payment.",
+    "hint": "Generate a Stripe link so the client can pay online. The amount includes the estimated card fee so you receive the full budget amount. The status updates automatically after payment.",
     "generateLink": "Generate payment link",
     "regenerateLink": "Generate new link",
     "linkGenerated": "Payment link generated successfully.",
@@ -345,8 +346,17 @@
     "linkCopied": "Payment link copied to the clipboard.",
     "paidAtLabel": "Paid at",
     "paidConfirmation": "Payment confirmed for {total}.",
-    "generateHint": "Available for approved or in-progress budgets with a value greater than zero.",
+    "generateHint": "Available for approved or in-progress budgets with a value greater than zero. The link includes the estimated card fee.",
     "publicHint": "Pay securely through the Stripe link. After paying, you will return to this page.",
+    "publicFeeHint": "The {total} total includes an estimated {fee} card fee to process the payment.",
+    "connectSetupHint": "Set up your Stripe payouts in Settings > Payments before generating payment links.",
+    "goToSettings": "Set up payouts",
+    "breakdown": {
+      "base": "Budget amount",
+      "fee": "Estimated card fee",
+      "total": "Link total",
+      "feeHint": "The estimated fee is added to the link so you receive the full budget amount."
+    },
     "awaitingLink": "The payment link will be sent by the person responsible for the budget.",
     "linkUnavailable": "The payment link has expired or was canceled. Ask the person responsible for a new link.",
     "payNow": "Pay now",
@@ -360,10 +370,95 @@
       "EXPIRED": "Expired"
     },
     "errors": {
+      "connectRequired": "Set up your Stripe payouts in Settings > Payments before generating payment links.",
       "notEligible": "This budget cannot receive a payment link right now. Check its status and whether it is already paid.",
       "invalidTotal": "The budget must have a value greater than zero to generate the link.",
       "notFound": "Budget not found.",
       "unavailable": "Payment service is unavailable right now. Please try again shortly."
+    }
+  },
+  "financeSync": {
+    "title": "Finanças integration",
+    "synced": "Income entry created in Finanças.",
+    "syncedAt": "Income entry created in Finanças on {date}.",
+    "failedHint": "Could not create the income entry in Finanças.",
+    "skippedHint": "The Finanças integration was not active for this payment. Enable it in settings and try syncing again.",
+    "noneHint": "Payment confirmed, but not yet synced to Finanças.",
+    "retry": "Try syncing again",
+    "settings": "Configure integration",
+    "retrySuccess": "Income entry created in Finanças successfully.",
+    "retryError": "Could not sync with Finanças. Please try again.",
+    "planRequired": "The Finanças integration is available on the paid Orçamentos (Budgets) plan.",
+    "status": {
+      "NONE": "Not synced",
+      "SYNCED": "Synced",
+      "FAILED": "Sync failed",
+      "SKIPPED": "Skipped"
+    }
+  },
+  "paymentsSettings": {
+    "title": "Payments",
+    "description": "Configure how you receive payments for your budgets and how income entries are created in Finanças.",
+    "connect": {
+      "title": "Stripe payouts",
+      "description": "Connect your Stripe account to receive client payments directly.",
+      "loading": "Loading payout details...",
+      "loadError": "Could not load payout details.",
+      "statusUnavailable": "Unavailable",
+      "statusReady": "Ready to receive",
+      "statusPending": "Onboarding pending",
+      "statusNotConfigured": "Not configured",
+      "readyDescription": "Your Stripe account is ready to receive payments and payouts.",
+      "pendingDescription": "Complete your Stripe account onboarding to unlock payouts.",
+      "notConfiguredDescription": "You have not connected a Stripe account to receive payments yet.",
+      "charges": "Charges",
+      "payouts": "Payouts",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "pendingTitle": "Stripe onboarding pending",
+      "pendingRequirements": "Stripe requested additional information. Continue onboarding to unlock payouts.",
+      "pendingGeneric": "Stripe is still reviewing your account. Continue onboarding to complete verification.",
+      "continueOnboarding": "Continue onboarding",
+      "startOnboarding": "Connect Stripe",
+      "openDashboard": "Open Stripe dashboard",
+      "returnReady": "Payouts are enabled.",
+      "returnPending": "Onboarding received. Stripe is still reviewing or needs additional information.",
+      "refreshHint": "We refreshed your account details. If onboarding is not complete yet, finish it on Stripe.",
+      "onboardingError": "Could not start Stripe onboarding. Please try again.",
+      "dashboardError": "Could not open the Stripe dashboard. Please try again."
+    },
+    "fee": {
+      "title": "Embedded card fee",
+      "description": "So you receive the full budget amount, the payment link automatically adds the estimated card fee: {percent} + {fixed} per charge.",
+      "methods": "The link accepts card and Pix. The estimate is based on the card fee."
+    },
+    "finance": {
+      "title": "Finanças integration",
+      "description": "When a client payment is received, automatically create an income transaction in Finanças.",
+      "loading": "Loading Finanças settings...",
+      "loadError": "Could not load Finanças settings.",
+      "planActive": "Plan active",
+      "planLocked": "Paid plan",
+      "lockedTitle": "Available on the paid Budgets plan",
+      "lockedDescription": "The Finanças integration is exclusive to the paid Budgets plan. Upgrade to enable automatic entries.",
+      "optionsError": "Could not load Finanças accounts and categories.",
+      "syncLabel": "Enable integration",
+      "syncHint": "When enabled, each received payment creates an income entry in the selected account and category.",
+      "accountLabel": "Business account (PJ)",
+      "accountPlaceholder": "Select a business account",
+      "accountHelp": "Finanças account that will receive payment income entries.",
+      "noAccounts": "No business accounts found. Create one to continue.",
+      "createAccount": "Create business account",
+      "accountNamePlaceholder": "Business account name",
+      "categoryLabel": "Income category",
+      "categoryPlaceholder": "Select an income category",
+      "categoryHelp": "Category used for income entries generated by budget payments.",
+      "noCategories": "No income categories available in Finanças.",
+      "selectRequired": "Select a business account and an income category to enable the integration.",
+      "accountCreated": "Business account created and selected.",
+      "createAccountError": "Could not create the business account.",
+      "save": "Save settings",
+      "saved": "Integration settings saved successfully."
     }
   },
   "dash": {

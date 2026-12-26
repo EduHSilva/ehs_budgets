@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
-import type { PaymentStatus } from '~/utils/types'
+import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiFetch'
+import type { FinanceSyncStatus, PaymentStatus } from '~/utils/types'
 
 definePageMeta({ layout: 'app' })
 
@@ -22,6 +23,8 @@ const confirmRegenerateLink = ref(false)
 const generatingPaymentLink = ref(false)
 const exportingPdf = ref(false)
 const sharingWhatsApp = ref(false)
+const connectWarning = ref(false)
+const retryingFinanceSync = ref(false)
 
 const runtimeConfig = useRuntimeConfig()
 
@@ -109,6 +112,39 @@ const showGeneratePaymentLink = computed(() =>
 const paidAtLabel = computed(() => {
   if (!budget.value?.paidAt) return ''
   const date = new Date(budget.value.paidAt)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date)
+})
+
+const paymentBreakdown = computed(() => {
+  if (!budget.value?.paymentUrl) return null
+  const total = budget.value.paymentAmountCents
+  const fee = budget.value.paymentFeeAmountCents
+  const base = budget.value.paymentBaseAmountCents
+  if (typeof total !== 'number' || typeof fee !== 'number' || typeof base !== 'number') return null
+  if (fee <= 0) return null
+  return {
+    base: base / 100,
+    fee: fee / 100,
+    total: total / 100
+  }
+})
+
+const financeSyncStatus = computed<FinanceSyncStatus>(() => budget.value?.financeSyncStatus || 'NONE')
+const showFinanceSync = computed(() => paymentStatus.value === 'PAID')
+
+const financeSyncColor = computed(() => {
+  switch (financeSyncStatus.value) {
+    case 'SYNCED': return 'success' as const
+    case 'FAILED': return 'error' as const
+    case 'SKIPPED': return 'warning' as const
+    default: return 'neutral' as const
+  }
+})
+
+const financeSyncedAtLabel = computed(() => {
+  if (!budget.value?.financeSyncedAt) return ''
+  const date = new Date(budget.value.financeSyncedAt)
   if (Number.isNaN(date.getTime())) return ''
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date)
 })
@@ -464,6 +500,14 @@ async function copyPaymentLink(silent = false) {
   }
 }
 
+function isConnectRequiredError(e: unknown) {
+  if (getApiErrorStatus(e) !== 409) return false
+  const message = getApiErrorMessage(e, '').toLowerCase()
+  return message.includes('recebimento')
+    || message.includes('configurações > pagamentos')
+    || message.includes('connect')
+}
+
 async function handleGeneratePaymentLink() {
   if (!budget.value) return
 
@@ -471,6 +515,7 @@ async function handleGeneratePaymentLink() {
   try {
     const { data } = await $budgetService.createPaymentLink(budgetId)
     budget.value = { ...budget.value, ...data }
+    connectWarning.value = false
 
     toast.add({
       title: $t('success'),
@@ -480,14 +525,23 @@ async function handleGeneratePaymentLink() {
     })
   } catch (e) {
     console.error(e)
-    const error = e as { statusCode?: number, status?: number, response?: { status?: number } }
-    const status = error?.statusCode ?? error?.response?.status ?? error?.status
+    const status = getApiErrorStatus(e)
 
-    let description = $t('errors.saveError')
-    if (status === 409) description = $t('payment.errors.notEligible')
-    else if (status === 400) description = $t('payment.errors.invalidTotal')
-    else if (status === 404) description = $t('payment.errors.notFound')
-    else if (status === 502 || status === 503) description = $t('payment.errors.unavailable')
+    let description = getApiErrorMessage(e, $t('errors.saveError'))
+    if (status === 409) {
+      if (isConnectRequiredError(e)) {
+        connectWarning.value = true
+        description = $t('payment.errors.connectRequired')
+      } else {
+        description = getApiErrorMessage(e, $t('payment.errors.notEligible'))
+      }
+    } else if (status === 400) {
+      description = getApiErrorMessage(e, $t('payment.errors.invalidTotal'))
+    } else if (status === 404) {
+      description = getApiErrorMessage(e, $t('payment.errors.notFound'))
+    } else if (status === 502 || status === 503) {
+      description = $t('payment.errors.unavailable')
+    }
 
     toast.add({
       title: $t('attention'),
@@ -497,6 +551,47 @@ async function handleGeneratePaymentLink() {
     })
   } finally {
     generatingPaymentLink.value = false
+  }
+}
+
+async function handleRetryFinanceSync() {
+  if (!budget.value || retryingFinanceSync.value) return
+
+  retryingFinanceSync.value = true
+  try {
+    const { data } = await $budgetService.retryFinanceSync(budgetId)
+    budget.value = { ...budget.value, ...data }
+
+    if ((data.financeSyncStatus || 'NONE') === 'SYNCED') {
+      toast.add({
+        title: $t('success'),
+        description: $t('financeSync.retrySuccess'),
+        icon: 'i-lucide-check-circle-2',
+        color: 'success'
+      })
+    } else {
+      toast.add({
+        title: $t('attention'),
+        description: data.financeSyncError || $t('financeSync.retryError'),
+        icon: 'i-lucide-alert-triangle',
+        color: 'error'
+      })
+    }
+  } catch (e) {
+    console.error(e)
+    const status = getApiErrorStatus(e)
+    const fallback = status === 402
+      ? $t('financeSync.planRequired')
+      : $t('financeSync.retryError')
+
+    toast.add({
+      title: $t('attention'),
+      description: getApiErrorMessage(e, fallback),
+      icon: 'i-lucide-alert-triangle',
+      color: 'error'
+    })
+  } finally {
+    retryingFinanceSync.value = false
   }
 }
 
@@ -673,6 +768,27 @@ async function handleApprove() {
               {{ $t('payment.hint') }}
             </p>
 
+            <div
+              v-if="connectWarning"
+              class="mt-3 flex flex-col gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="flex items-start gap-2.5">
+                <UIcon
+                  name="i-lucide-wallet"
+                  class="mt-0.5 size-5 shrink-0 text-warning"
+                />
+                <p class="text-sm text-muted">
+                  {{ $t('payment.connectSetupHint') }}
+                </p>
+              </div>
+              <UButton
+                size="sm"
+                icon="i-lucide-settings"
+                :label="$t('payment.goToSettings')"
+                to="/settings/payments"
+              />
+            </div>
+
             <template v-if="budget?.paymentUrl">
               <p class="mt-2 break-all text-sm font-medium text-primary">
                 {{ budget.paymentUrl }}
@@ -695,6 +811,27 @@ async function handleApprove() {
                   :to="budget.paymentUrl"
                   target="_blank"
                 />
+              </div>
+
+              <div
+                v-if="paymentBreakdown"
+                class="mt-3 max-w-sm space-y-1.5 rounded-xl border border-default p-3 text-sm"
+              >
+                <div class="flex items-center justify-between gap-4">
+                  <span class="text-muted">{{ $t('payment.breakdown.base') }}</span>
+                  <span class="tabular-nums">{{ formatCurrency(paymentBreakdown.base) }}</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <span class="text-muted">{{ $t('payment.breakdown.fee') }}</span>
+                  <span class="tabular-nums">{{ formatCurrency(paymentBreakdown.fee) }}</span>
+                </div>
+                <div class="flex items-center justify-between gap-4 border-t border-default pt-1.5 font-semibold">
+                  <span>{{ $t('payment.breakdown.total') }}</span>
+                  <span class="tabular-nums">{{ formatCurrency(paymentBreakdown.total) }}</span>
+                </div>
+                <p class="text-xs text-muted">
+                  {{ $t('payment.breakdown.feeHint') }}
+                </p>
               </div>
             </template>
 
@@ -723,6 +860,75 @@ async function handleApprove() {
               :loading="generatingPaymentLink"
               @click="handleGeneratePaymentLink"
             />
+          </div>
+        </div>
+
+        <div
+          v-if="showFinanceSync"
+          class="mt-4 rounded-xl border border-default p-4"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-sm font-semibold">
+                  {{ $t('financeSync.title') }}
+                </p>
+                <UBadge
+                  :color="financeSyncColor"
+                  variant="subtle"
+                >
+                  {{ $t(`financeSync.status.${financeSyncStatus}`) }}
+                </UBadge>
+              </div>
+
+              <p
+                v-if="financeSyncStatus === 'SYNCED'"
+                class="mt-1 text-sm text-muted"
+              >
+                {{ financeSyncedAtLabel
+                  ? $t('financeSync.syncedAt', { date: financeSyncedAtLabel })
+                  : $t('financeSync.synced') }}
+              </p>
+              <p
+                v-else-if="financeSyncStatus === 'FAILED'"
+                class="mt-1 text-sm text-error"
+              >
+                {{ budget?.financeSyncError || $t('financeSync.failedHint') }}
+              </p>
+              <p
+                v-else-if="financeSyncStatus === 'SKIPPED'"
+                class="mt-1 text-sm text-muted"
+              >
+                {{ $t('financeSync.skippedHint') }}
+              </p>
+              <p
+                v-else
+                class="mt-1 text-sm text-muted"
+              >
+                {{ $t('financeSync.noneHint') }}
+              </p>
+            </div>
+
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <UButton
+                v-if="financeSyncStatus !== 'SYNCED'"
+                icon="i-lucide-refresh-cw"
+                size="sm"
+                color="neutral"
+                variant="outline"
+                :label="$t('financeSync.retry')"
+                :loading="retryingFinanceSync"
+                @click="handleRetryFinanceSync"
+              />
+              <UButton
+                icon="i-lucide-settings"
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                :label="$t('financeSync.settings')"
+                to="/settings/payments"
+              />
+            </div>
           </div>
         </div>
       </UCard>

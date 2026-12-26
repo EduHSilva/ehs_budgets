@@ -148,6 +148,18 @@ const paidAtLabel = computed(() => {
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(date)
 })
 
+const publicFeeAmount = computed(() => {
+  if (!canPay.value) return 0
+  const cents = budget.value?.paymentFeeAmountCents
+  return typeof cents === 'number' ? cents / 100 : 0
+})
+
+const publicTotalAmount = computed(() => {
+  const cents = budget.value?.paymentAmountCents
+  if (typeof cents === 'number') return cents / 100
+  return budget.value?.total ?? subtotal.value
+})
+
 function goToPayment() {
   if (budget.value?.paymentUrl && import.meta.client) {
     window.location.href = budget.value.paymentUrl
@@ -331,6 +343,16 @@ async function decide(status: 'APPROVED' | 'DENY') {
               class="mt-2 text-sm text-muted"
             >
               {{ $t('payment.awaitingLink') }}
+            </p>
+
+            <p
+              v-if="canPay && publicFeeAmount > 0"
+              class="mt-1 text-sm text-muted"
+            >
+              {{ $t('payment.publicFeeHint', {
+                fee: formatCurrency(publicFeeAmount),
+                total: formatCurrency(publicTotalAmount)
+              }) }}
             </p>
 
             <p

@@ -17,7 +17,8 @@ const mainItems = computed<NavigationMenuItem[]>(() => [
 ])
 
 const accountItems = computed<NavigationMenuItem[]>(() => [
-  { label: t('account'), icon: 'i-lucide-circle-user', to: '/settings/account', active: isActive('/settings/account') }
+  { label: t('account'), icon: 'i-lucide-circle-user', to: '/settings/account', active: isActive('/settings/account') },
+  { label: t('nav.payments'), icon: 'i-lucide-wallet', to: '/settings/payments', active: isActive('/settings/payments') }
 ])
 
 // Sidebar escura nos dois temas (tokens ehs-sidebar-*); o item ativo ganha

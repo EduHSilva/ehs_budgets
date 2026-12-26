@@ -65,6 +65,8 @@ export type Item = {
 
 export type PaymentStatus = 'NONE' | 'PENDING' | 'PAID' | 'CANCELED' | 'EXPIRED'
 
+export type FinanceSyncStatus = 'NONE' | 'SYNCED' | 'FAILED' | 'SKIPPED'
+
 export type Budget = {
   id?: string
   title: string
@@ -83,7 +85,57 @@ export type Budget = {
   paymentUrl?: string | null
   paymentStatus?: PaymentStatus
   paymentLinkId?: string | null
+  paymentAmountCents?: number | null
+  paymentBaseAmountCents?: number | null
+  paymentFeeAmountCents?: number | null
   paidAt?: string | null
+  financeSyncStatus?: FinanceSyncStatus
+  financeTransactionId?: string | null
+  financeSyncedAt?: string | null
+  financeSyncError?: string | null
+}
+
+export type ConnectAccountStatus = {
+  accountExists: boolean
+  ready: boolean
+  chargesEnabled: boolean
+  payoutsEnabled: boolean
+  detailsSubmitted: boolean
+  requirementsDue: string[]
+  disabledReason?: string | null
+  country?: string | null
+  cardFeePercent: number
+  cardFeeFixedCents: number
+}
+
+export type ConnectLinkResponse = {
+  url: string
+}
+
+export type FinanceSettings = {
+  syncEnabled: boolean
+  accountId: string | null
+  categoryId: string | null
+  planActive: boolean
+}
+
+export type FinanceSettingsUpdate = {
+  syncEnabled: boolean
+  accountId?: string | null
+  categoryId?: string | null
+}
+
+export type FinanceAccountOption = {
+  id: string
+  name: string
+  currency: string
+}
+
+export type IncomeCategoryOption = {
+  id: string
+  title: string
+  color?: string | null
+  defaultKey?: string | null
 }
 
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH'

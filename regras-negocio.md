@@ -64,21 +64,57 @@
     preview (com validade e botão "Gerar novo link" com confirmação), no PDF (clicável)
     e na mensagem do WhatsApp. A página pública distingue link expirado (410) de link
     inválido.
-- Cobrança por link de pagamento (Stripe):
+- Cobrança por link de pagamento (Stripe Connect + taxa embutida):
   - Campos de pagamento no orçamento: `paymentStatus` (`NONE`, `PENDING`, `PAID`,
-    `CANCELED`, `EXPIRED`, padrão `NONE`), `paymentUrl`, `paymentLinkId` e `paidAt`.
-    O `status` do orçamento/kanban não muda ao pagar.
+    `CANCELED`, `EXPIRED`, padrão `NONE`), `paymentUrl`, `paymentLinkId`,
+    `paymentAmountCents` (total cobrado), `paymentBaseAmountCents` (valor do orçamento),
+    `paymentFeeAmountCents` (taxa embutida) e `paidAt`. O `status` do orçamento/kanban
+    não muda ao pagar.
+  - **Configurações > Pagamentos** (`/settings/payments`, item "Pagamentos" no menu e no
+    cabeçalho): mostra o status da conta Stripe Connect (`chargesEnabled`,
+    `payoutsEnabled`, requisitos pendentes, país e motivo de bloqueio), permite iniciar
+    ou continuar o onboarding (`POST /payments/connect/onboarding`) e abrir o painel
+    Express (`POST /payments/connect/dashboard`); ao retornar do Stripe com
+    `?connect=return` recarrega o status e informa se está pronto ou pendente, e
+    `?connect=refresh` atualiza os dados com orientação. A tela também exibe a taxa
+    estimada de cartão que será embutida (`cardFeePercent`/`cardFeeFixedCents`) e informa
+    que o link aceita cartão e Pix usando a estimativa de cartão. Erros de
+    carregamento/onboarding/painel são exibidos sem detalhes internos.
+  - A tela **Configurações > Pagamentos** também concentra a **integração com o
+    Finanças**: mostra se o plano cobre o recurso (`planActive`); sem plano, a seção fica
+    bloqueada com aviso de upgrade e as ações de ativar/listar/criar conta PJ são
+    bloqueadas (402 do backend). Com plano ativo, permite ligar/desligar a sincronização,
+    selecionar a conta **PJ** e a categoria de **entrada**, criar uma conta PJ sem sair do
+    app (nome obrigatório, até 120) e salvar (`PUT /budgets/finance-settings`). O botão
+    salvar só habilita com alterações; ao ativar exige conta e categoria (validação no
+    front + 400/409 do backend) e erros de plano/validação/indisponibilidade exibem a
+    mensagem retornada.
   - O prestador gera o link manualmente no preview (`POST /budgets/{id}/payment-link`)
     quando o orçamento está `APPROVED`/`WORKING` com total > 0; o endpoint é
     idempotente enquanto `PENDING`. Valores zero/negativos → 400; inelegível ou já
-    `PAID` → 409; `payments` indisponível → 502/503.
+    `PAID` → 409; `payments` indisponível → 502/503. Se o prestador ainda não tem conta
+    Connect pronta, o backend responde 409 com orientação e o preview exibe um aviso com
+    atalho para **Configurações > Pagamentos**; o pagamento é cobrado diretamente na
+    conta Stripe do prestador (cobrança direta), não na conta da plataforma.
+  - **Taxa embutida (gross-up)**: o orçamento envia o valor base; o `payments` calcula a
+    taxa estimada e cria o link com o valor do orçamento e a taxa "Taxa de pagamento
+    (cartão)" como itens separados (métodos cartão e Pix). O preview mostra o
+    detalhamento (valor do orçamento + taxa = total) quando o link existe e há taxa; a
+    página pública mostra a estimativa de taxa e o total antes do pagamento.
   - O link aparece no preview (status, copiar/abrir, data de pagamento, PDF e WhatsApp)
-    e na página pública de aprovação, onde o cliente clica em "Pagar agora" e retorna
-    para a mesma página após o checkout; o webhook do Stripe confirma o pagamento.
+    e na página pública de aprovação, onde o cliente clica em "Pagar agora" (disponível
+    apenas com link e pagamento `NONE`/`PENDING`) e retorna para a mesma página após o
+    checkout; o webhook do Stripe confirma o pagamento.
   - O link `ACTIVE` do Stripe expira após `PAYMENTS_LINK_TTL_DAYS` (padrão 7 dias) e os
     eventos `checkout.session.expired`/`async_payment_failed` podem marcar o pagamento
     como `EXPIRED`/`CANCELED`; nesses estados o preview e a página pública orientam a
     pedir/gerar um novo link (o botão "Gerar novo link" aparece quando `CANCELED`/`EXPIRED`).
+  - Após o pagamento `PAID`, o preview mostra o estado da **sincronização com o Finanças**
+    (`financeSyncStatus`: `NONE`, `SYNCED`, `FAILED`, `SKIPPED`), a data/hora sincronizada
+    e o erro quando há falha; enquanto não `SYNCED`, oferece **Tentar novamente**
+    (`POST /budgets/{id}/finance-sync/retry`) e atalho para **Configurações >
+    Pagamentos**. Falha de plano no reenvio orienta o upgrade; falha do Finanças exibe o
+    erro retornado sem quebrar a tela.
   - A lista de orçamentos tem filtro por status de pagamento (`GET /budgets?paymentStatus=`)
     e badges de pagamento aparecem na lista, no kanban, no dashboard e no preview/página
     pública.
@@ -138,7 +174,9 @@
   usuário via `/users/auth/me`. Erros do backend são exibidos (inclusive 409 de conta sem
   senha local ao desvincular: "Defina uma senha antes de desvincular o Google...").
 - O idioma da interface é a preferência persistida (cookie do i18n) e define a moeda.
-- A antiga tela "Gerais" foi removida; a entrada de configurações aponta direto para a Conta.
+- Configurações tem as entradas **Conta** (`/settings/account`) e **Pagamentos**
+  (`/settings/payments`); **Pagamentos** reúne recebíveis Stripe Connect, transparência da
+  taxa embutida e integração com o Finanças. A antiga tela "Gerais" foi removida.
 
 ## Cadastro e acesso
 

@@ -21,7 +21,8 @@
   },
   "nav": {
     "menu": "Menu",
-    "account": "Conta"
+    "account": "Conta",
+    "payments": "Pagamentos"
   },
   "auth": {
     "google": "Google",
@@ -336,7 +337,7 @@
     "column": "Pagamento",
     "filter": "Status do pagamento",
     "filterAll": "Todos os pagamentos",
-    "hint": "Gere o link do Stripe para o cliente pagar online. O status é atualizado automaticamente após o pagamento.",
+    "hint": "Gere o link do Stripe para o cliente pagar online. O valor inclui a estimativa da taxa de cartão para você receber o valor do orçamento. O status é atualizado automaticamente após o pagamento.",
     "generateLink": "Gerar link de pagamento",
     "regenerateLink": "Gerar novo link",
     "linkGenerated": "Link de pagamento gerado com sucesso.",
@@ -345,8 +346,17 @@
     "linkCopied": "Link de pagamento copiado para a área de transferência.",
     "paidAtLabel": "Pago em",
     "paidConfirmation": "Pagamento confirmado no valor de {total}.",
-    "generateHint": "Disponível para orçamentos aprovados ou em andamento com valor maior que zero.",
+    "generateHint": "Disponível para orçamentos aprovados ou em andamento com valor maior que zero. O link é gerado com o acréscimo estimado da taxa de cartão.",
     "publicHint": "Pague com segurança pelo link do Stripe. Após o pagamento, você volta para esta página.",
+    "publicFeeHint": "O total de {total} inclui uma estimativa de {fee} da taxa de cartão para processar o pagamento.",
+    "connectSetupHint": "Configure seus recebimentos no Stripe em Configurações > Pagamentos para poder gerar links de pagamento.",
+    "goToSettings": "Configurar recebimentos",
+    "breakdown": {
+      "base": "Valor do orçamento",
+      "fee": "Taxa estimada do cartão",
+      "total": "Total no link",
+      "feeHint": "O acréscimo estimado é incluído no link para você receber o valor integral do orçamento."
+    },
     "awaitingLink": "O link de pagamento será enviado pelo responsável pelo orçamento.",
     "linkUnavailable": "O link de pagamento expirou ou foi cancelado. Peça um novo link ao responsável.",
     "payNow": "Pagar agora",
@@ -360,10 +370,95 @@
       "EXPIRED": "Expirado"
     },
     "errors": {
+      "connectRequired": "Cadastre seus recebimentos no Stripe em Configurações > Pagamentos antes de gerar links de pagamento.",
       "notEligible": "Este orçamento não pode receber um link de pagamento agora. Verifique o status e se já foi pago.",
       "invalidTotal": "O orçamento precisa ter valor maior que zero para gerar o link.",
       "notFound": "Orçamento não encontrado.",
       "unavailable": "Serviço de pagamentos indisponível no momento. Tente novamente em instantes."
+    }
+  },
+  "financeSync": {
+    "title": "Integração com o Finanças",
+    "synced": "Receita lançada no Finanças.",
+    "syncedAt": "Receita lançada no Finanças em {date}.",
+    "failedHint": "Não foi possível lançar a receita no Finanças.",
+    "skippedHint": "A integração com o Finanças não estava ativa neste pagamento. Ative nas configurações e tente sincronizar novamente.",
+    "noneHint": "Pagamento confirmado, mas ainda sem lançamento no Finanças.",
+    "retry": "Tentar sincronizar",
+    "settings": "Configurar integração",
+    "retrySuccess": "Receita lançada no Finanças com sucesso.",
+    "retryError": "Não foi possível sincronizar com o Finanças. Tente novamente.",
+    "planRequired": "A integração com o Finanças está disponível no plano pago de Orçamentos.",
+    "status": {
+      "NONE": "Não sincronizado",
+      "SYNCED": "Sincronizado",
+      "FAILED": "Falha ao sincronizar",
+      "SKIPPED": "Ignorado"
+    }
+  },
+  "paymentsSettings": {
+    "title": "Pagamentos",
+    "description": "Configure como você recebe os pagamentos dos seus orçamentos e como as entradas são lançadas no Finanças.",
+    "connect": {
+      "title": "Recebimentos no Stripe",
+      "description": "Conecte sua conta Stripe para receber diretamente os pagamentos dos clientes.",
+      "loading": "Carregando dados de recebimento...",
+      "loadError": "Não foi possível carregar os dados de recebimento.",
+      "statusUnavailable": "Indisponível",
+      "statusReady": "Pronto para receber",
+      "statusPending": "Cadastro pendente",
+      "statusNotConfigured": "Não configurado",
+      "readyDescription": "Sua conta Stripe está pronta para receber pagamentos e transferências.",
+      "pendingDescription": "Conclua o cadastro da sua conta Stripe para liberar os recebimentos.",
+      "notConfiguredDescription": "Você ainda não conectou uma conta Stripe para receber os pagamentos.",
+      "charges": "Cobranças",
+      "payouts": "Transferências",
+      "enabled": "Ativas",
+      "disabled": "Inativas",
+      "pendingTitle": "Cadastro pendente no Stripe",
+      "pendingRequirements": "O Stripe solicitou informações adicionais. Continue o cadastro para liberar os recebimentos.",
+      "pendingGeneric": "O Stripe ainda está analisando sua conta. Continue o cadastro para concluir a verificação.",
+      "continueOnboarding": "Continuar cadastro",
+      "startOnboarding": "Conectar Stripe",
+      "openDashboard": "Abrir painel do Stripe",
+      "returnReady": "Recebimentos ativados com sucesso.",
+      "returnPending": "Cadastro recebido. O Stripe ainda está analisando ou precisa de informações adicionais.",
+      "refreshHint": "Atualizamos os dados da sua conta. Se o cadastro ainda não estiver concluído, finalize no Stripe.",
+      "onboardingError": "Não foi possível iniciar o cadastro no Stripe. Tente novamente.",
+      "dashboardError": "Não foi possível abrir o painel do Stripe. Tente novamente."
+    },
+    "fee": {
+      "title": "Taxa do cartão embutida",
+      "description": "Para você receber o valor integral do orçamento, o link de pagamento adiciona automaticamente a taxa estimada do cartão: {percent} + {fixed} por cobrança.",
+      "methods": "O link aceita cartão e Pix. A estimativa considera a taxa de cartão."
+    },
+    "finance": {
+      "title": "Integração com o Finanças",
+      "description": "Ao receber um pagamento de cliente, lance uma transação de entrada no Finanças automaticamente.",
+      "loading": "Carregando configurações do Finanças...",
+      "loadError": "Não foi possível carregar as configurações do Finanças.",
+      "planActive": "Plano ativo",
+      "planLocked": "Plano pago",
+      "lockedTitle": "Disponível no plano pago de Orçamentos",
+      "lockedDescription": "A integração com o Finanças é exclusiva do plano pago de Orçamentos. Faça upgrade para ativar o lançamento automático.",
+      "optionsError": "Não foi possível carregar as contas e categorias do Finanças.",
+      "syncLabel": "Ativar integração",
+      "syncHint": "Quando ativada, cada pagamento recebido gera uma receita na conta e categoria escolhidas.",
+      "accountLabel": "Conta PJ",
+      "accountPlaceholder": "Selecione uma conta PJ",
+      "accountHelp": "Conta do Finanças que receberá as entradas dos pagamentos.",
+      "noAccounts": "Nenhuma conta PJ encontrada. Crie uma para continuar.",
+      "createAccount": "Criar conta PJ",
+      "accountNamePlaceholder": "Nome da conta PJ",
+      "categoryLabel": "Categoria de entrada",
+      "categoryPlaceholder": "Selecione uma categoria de entrada",
+      "categoryHelp": "Categoria usada nas receitas geradas pelos pagamentos dos orçamentos.",
+      "noCategories": "Nenhuma categoria de entrada disponível no Finanças.",
+      "selectRequired": "Selecione a conta PJ e a categoria de entrada para ativar a integração.",
+      "accountCreated": "Conta PJ criada e selecionada.",
+      "createAccountError": "Não foi possível criar a conta PJ.",
+      "save": "Salvar configuração",
+      "saved": "Configuração da integração salva com sucesso."
     }
   },
   "dash": {

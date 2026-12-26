@@ -45,6 +45,8 @@ execução em kanban e registrar lembretes, integrada aos microservices via API.
 - Pipeline de status e kanban de execução
 - Dashboard com indicadores e orçamentos recentes
 - Geração de PDF e envio por WhatsApp
+- Cobrança por link Stripe com recebimento direto via Stripe Connect e taxa embutida
+- Configurações > Pagamentos: onboarding/status Stripe Connect e integração com o Finanças (plano pago, conta PJ e categoria de entrada)
 - Lembretes integrados ao serviço `tasks` (prioridade, cliente e observações)
 - PWA instalável
 

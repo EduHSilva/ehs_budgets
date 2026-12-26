@@ -1,6 +1,12 @@
 import { getTokenCookie } from '~/utils/util'
 import { apiFetch } from '~/utils/apiFetch'
-import type { Budget } from '~/utils/types'
+import type {
+  Budget,
+  FinanceAccountOption,
+  FinanceSettings,
+  FinanceSettingsUpdate,
+  IncomeCategoryOption
+} from '~/utils/types'
 
 export interface BudgetServiceOptions {
   apiUrl: string | unknown
@@ -28,6 +34,20 @@ export interface BudgetService {
 
   /** Rotaciona o token do link público de aprovação, invalidando o anterior. */
   regenerateApprovalToken(id: string): Promise<DefaultResponse<Budget>>
+
+  /** Configuração da integração do Orçamentos com o Finanças. */
+  getFinanceSettings(): Promise<DefaultResponse<FinanceSettings>>
+
+  updateFinanceSettings(payload: FinanceSettingsUpdate): Promise<DefaultResponse<FinanceSettings>>
+
+  listFinanceAccounts(): Promise<DefaultResponse<FinanceAccountOption[]>>
+
+  createFinanceAccount(name: string): Promise<DefaultResponse<FinanceAccountOption>>
+
+  listFinanceCategories(): Promise<DefaultResponse<IncomeCategoryOption[]>>
+
+  /** Tenta sincronizar novamente a receita de um orçamento pago com o Finanças. */
+  retryFinanceSync(id: string): Promise<DefaultResponse<Budget>>
 }
 
 export default function budgetService({ apiUrl }: BudgetServiceOptions): BudgetService {
@@ -113,6 +133,62 @@ export default function budgetService({ apiUrl }: BudgetServiceOptions): BudgetS
 
     async regenerateApprovalToken(id: string): Promise<DefaultResponse<Budget>> {
       return await apiFetch(`${apiUrl}budgets/${id}/approval-token/regenerate`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'POST'
+      })
+    },
+
+    async getFinanceSettings(): Promise<DefaultResponse<FinanceSettings>> {
+      return await apiFetch(`${apiUrl}finance-settings`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'GET'
+      })
+    },
+
+    async updateFinanceSettings(payload: FinanceSettingsUpdate): Promise<DefaultResponse<FinanceSettings>> {
+      return await apiFetch(`${apiUrl}finance-settings`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'PUT',
+        body: payload
+      })
+    },
+
+    async listFinanceAccounts(): Promise<DefaultResponse<FinanceAccountOption[]>> {
+      return await apiFetch(`${apiUrl}finance-settings/accounts`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'GET'
+      })
+    },
+
+    async createFinanceAccount(name: string): Promise<DefaultResponse<FinanceAccountOption>> {
+      return await apiFetch(`${apiUrl}finance-settings/accounts`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'POST',
+        body: { name }
+      })
+    },
+
+    async listFinanceCategories(): Promise<DefaultResponse<IncomeCategoryOption[]>> {
+      return await apiFetch(`${apiUrl}finance-settings/categories`, {
+        headers: {
+          Authorization: 'Bearer ' + getTokenCookie().value?.token
+        },
+        method: 'GET'
+      })
+    },
+
+    async retryFinanceSync(id: string): Promise<DefaultResponse<Budget>> {
+      return await apiFetch(`${apiUrl}budgets/${id}/finance-sync/retry`, {
         headers: {
           Authorization: 'Bearer ' + getTokenCookie().value?.token
         },
