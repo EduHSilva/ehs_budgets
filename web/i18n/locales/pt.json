@@ -29,7 +29,7 @@
     "github": "GitHub",
     "cpfPlaceholder": "000.000.000-00",
     "googleNotLinkedTitle": "Conta Google não vinculada",
-    "googleNotLinked": "Conta Google não vinculada. Entre com e-mail e senha e vincule o Google no seu perfil. O login com Google não cria uma conta.",
+    "googleNotLinked": "Conta Google não vinculada. Entre com e-mail ou CPF e senha e vincule o Google no seu perfil. O login com Google não cria uma conta.",
     "googleNotConfigured": "Login com Google indisponível: cliente Google não configurado.",
     "googlePromptError": "Não foi possível abrir o seletor de contas Google. Tente novamente.",
     "googleLinkOptionalTitle": "Conta Google (opcional)",
@@ -59,7 +59,25 @@
     "registerStatTwoValue": "Isolados por conta",
     "registerHintTitle": "Fluxo orientado a produtividade",
     "registerHintDescription": "Depois do cadastro, confirme seu e-mail para liberar o acesso e começar a criar clientes e orçamentos.",
-    "registerSuccess": "Cadastro recebido. Enviamos um e-mail de confirmação; confirme sua conta para liberar o acesso e depois entre na plataforma."
+    "registerSuccess": "Cadastro recebido. Enviamos um e-mail de confirmação; confirme sua conta para liberar o acesso e depois entre na plataforma.",
+    "loginIdentifier": "E-mail ou CPF",
+    "loginIdentifierPlaceholder": "Insira seu e-mail ou CPF",
+    "loginIdentifierHelp": "Use o e-mail ou o CPF cadastrado na sua conta.",
+    "googleEmailLockedHint": "Preenchido pela conta Google selecionada.",
+    "googleLinkTitle": "Vincular conta Google e entrar",
+    "googleLinkPrompt": "Encontramos sua conta com o e-mail {email}. Confirme sua senha para vincular o Google e entrar.",
+    "googleLinkPromptFallback": "Encontramos sua conta. Confirme sua senha para vincular o Google e entrar.",
+    "googleLinkConfirm": "Vincular e entrar",
+    "googleLinkWrongPassword": "Senha incorreta. Tente novamente.",
+    "googleLinkConflict": "Não foi possível vincular esta conta Google. Verifique se ela não está vinculada a outro usuário.",
+    "googleLinkError": "Não foi possível vincular a conta Google. Tente novamente.",
+    "googleEmailMismatch": "Use uma conta Google com o mesmo e-mail informado no cadastro.",
+    "cpfConflict": "CPF já cadastrado.",
+    "cpfConflictGuidance": "CPF já cadastrado. Se a conta é sua, faça login para solicitar o acesso a este aplicativo.",
+    "registerConflictTitle": "Não foi possível concluir o cadastro",
+    "registerSuccessTitle": "Cadastro recebido",
+    "registerSuccessGuidance": "Se você já tem uma conta EHS em qualquer aplicativo, entre com o mesmo e-mail/CPF e senha para solicitar acesso a este aplicativo. Enviaremos o link de acesso por e-mail.",
+    "goToLogin": "Ir para o login"
   },
   "attention": "Atenção",
   "accessEmailSentTitle": "Verifique seu e-mail",
@@ -511,7 +529,11 @@
     "googleUnlinkError": "Não foi possível desvincular a conta Google. Verifique se a conta possui senha definida e tente novamente.",
     "googleUnlinkTitle": "Desvincular conta Google",
     "googleUnlinkDescription": "Tem certeza de que deseja desvincular sua conta Google? Você ainda poderá entrar com e-mail e senha.",
-    "googleUnlinkConfirm": "Desvincular"
+    "googleUnlinkConfirm": "Desvincular",
+    "googleEmailMismatch": "A conta Google selecionada ({googleEmail}) é diferente do e-mail da sua conta ({email}). Use uma conta Google com o mesmo e-mail.",
+    "googleEmailMismatchShort": "Use uma conta Google com o mesmo e-mail da sua conta EHS.",
+    "googleEmailUnknown": "Não foi possível identificar o e-mail da conta Google selecionada. Tente novamente.",
+    "googleLinkConflict": "Não foi possível vincular esta conta Google. Verifique se ela não está vinculada a outro usuário."
   },
   "errors": {
     "invalidEmail": "E-mail inválido",
@@ -520,7 +542,8 @@
     "loginError": "Erro ao realizar login.",
     "registerError": "Não foi possível realizar o cadastro",
     "saveError": "Erro ao salvar",
-    "invalidCpf": "CPF inválido"
+    "invalidCpf": "CPF inválido",
+    "invalidIdentifier": "Informe um e-mail ou CPF válido"
   },
   "landingPage": {
     "badge": "Plataforma EHS Solutions",

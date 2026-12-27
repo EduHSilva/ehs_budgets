@@ -31,14 +31,16 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="min-h-dvh text-default">
-    <NuxtLoadingIndicator
-      color="var(--ui-ehs-primary)"
-      :height="3"
-      :throttle="100"
-    />
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
-  </div>
+  <UApp>
+    <div class="min-h-dvh text-default">
+      <NuxtLoadingIndicator
+        color="var(--ui-ehs-primary)"
+        :height="3"
+        :throttle="100"
+      />
+      <NuxtLayout>
+        <NuxtPage />
+      </NuxtLayout>
+    </div>
+  </UApp>
 </template>
