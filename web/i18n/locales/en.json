@@ -29,7 +29,7 @@
     "github": "GitHub",
     "cpfPlaceholder": "000.000.000-00",
     "googleNotLinkedTitle": "Google account not linked",
-    "googleNotLinked": "Google account not linked. Sign in with email and password and link Google in your profile. Google sign-in does not create an account.",
+    "googleNotLinked": "Google account not linked. Sign in with email or CPF and password and link Google in your profile. Google sign-in does not create an account.",
     "googleNotConfigured": "Google sign-in unavailable: Google client is not configured.",
     "googlePromptError": "Could not open the Google account picker. Please try again.",
     "googleLinkOptionalTitle": "Google account (optional)",
@@ -59,7 +59,25 @@
     "registerStatTwoValue": "Isolated per account",
     "registerHintTitle": "Productivity-oriented flow",
     "registerHintDescription": "After signing up, confirm your email to unlock access and start creating clients and budgets.",
-    "registerSuccess": "Sign-up received. We sent a confirmation email; confirm your account to unlock access, then sign in to the platform."
+    "registerSuccess": "Sign-up received. We sent a confirmation email; confirm your account to unlock access, then sign in to the platform.",
+    "loginIdentifier": "Email or CPF",
+    "loginIdentifierPlaceholder": "Enter your email or CPF",
+    "loginIdentifierHelp": "Use the email or CPF registered on your account.",
+    "googleEmailLockedHint": "Filled in from the selected Google account.",
+    "googleLinkTitle": "Link Google account and sign in",
+    "googleLinkPrompt": "We found your account with the email {email}. Confirm your password to link Google and sign in.",
+    "googleLinkPromptFallback": "We found your account. Confirm your password to link Google and sign in.",
+    "googleLinkConfirm": "Link and sign in",
+    "googleLinkWrongPassword": "Incorrect password. Please try again.",
+    "googleLinkConflict": "Could not link this Google account. Check that it is not linked to another user.",
+    "googleLinkError": "Could not link the Google account. Please try again.",
+    "googleEmailMismatch": "Use a Google account with the same email entered in your registration.",
+    "cpfConflict": "CPF already registered.",
+    "cpfConflictGuidance": "CPF already registered. If the account is yours, sign in to request access to this app.",
+    "registerConflictTitle": "Could not complete registration",
+    "registerSuccessTitle": "Registration received",
+    "registerSuccessGuidance": "If you already have an EHS account in any app, sign in with the same email/CPF and password to request access to this app. We will send the access link by email.",
+    "goToLogin": "Go to login"
   },
   "attention": "Attention",
   "accessEmailSentTitle": "Check your email",
@@ -511,7 +529,11 @@
     "googleUnlinkError": "Could not unlink the Google account. Check that the account has a password set and try again.",
     "googleUnlinkTitle": "Unlink Google account",
     "googleUnlinkDescription": "Are you sure you want to unlink your Google account? You will still be able to sign in with email and password.",
-    "googleUnlinkConfirm": "Unlink"
+    "googleUnlinkConfirm": "Unlink",
+    "googleEmailMismatch": "The selected Google account ({googleEmail}) is different from your account email ({email}). Use a Google account with the same email.",
+    "googleEmailMismatchShort": "Use a Google account with the same email as your EHS account.",
+    "googleEmailUnknown": "Could not identify the email of the selected Google account. Please try again.",
+    "googleLinkConflict": "Could not link this Google account. Check that it is not linked to another user."
   },
   "errors": {
     "invalidEmail": "Invalid email",
@@ -520,7 +542,8 @@
     "loginError": "Could not complete login.",
     "registerError": "Could not complete registration",
     "saveError": "Could not save",
-    "invalidCpf": "Invalid CPF"
+    "invalidCpf": "Invalid CPF",
+    "invalidIdentifier": "Enter a valid email or CPF"
   },
   "landingPage": {
     "badge": "EHS Solutions Platform",

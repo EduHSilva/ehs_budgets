@@ -1,5 +1,5 @@
 import { useUser } from '~/plugins/userService'
-import { getTokenCookie } from '~/utils/util'
+import { clearSessionState, getTokenCookie } from '~/utils/util'
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const URLS_NO_LOGIN = ['/auth/login', '/auth/register', '/']
@@ -13,16 +13,22 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { $userService } = useNuxtApp()
   const token = getTokenCookie()
 
-  if (user.value) return
+  // Só considera a sessão válida quando há token e usuário carregado.
+  if (user.value && token.value?.token) return
+
+  if (!token.value?.token) {
+    clearSessionState()
+    return navigateTo('/auth/login', { replace: true })
+  }
+
   try {
     const response = await $userService.getUser()
+    if (!response?.data) throw new Error('Invalid session response')
     user.value = response.data
-    if (response.data?.token) {
-      token.value = { token: response.data.token }
-    }
+    token.value = { token: response.data.token }
   } catch (e) {
     console.error(e)
-    token.value = { token: null }
-    return navigateTo('/auth/login')
+    clearSessionState()
+    return navigateTo('/auth/login', { replace: true })
   }
 })

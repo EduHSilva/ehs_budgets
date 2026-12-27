@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
 import { useUser } from '~/plugins/userService'
+import { clearSessionState } from '~/utils/util'
 
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const user = useUser()
 const appBase = useRuntimeConfig().app.baseURL
 
@@ -49,10 +49,11 @@ const section = computed(() => {
   return { label: t('dashboard'), icon: 'i-lucide-house' }
 })
 
-function handleLogout() {
-  user.value = null
+async function handleLogout() {
   menuOpen.value = false
-  router.push('/')
+  user.value = null
+  clearSessionState()
+  await navigateTo('/auth/login', { replace: true })
 }
 
 function openPrivacy() {

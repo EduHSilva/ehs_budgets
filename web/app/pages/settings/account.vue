@@ -5,8 +5,8 @@ import { useUser } from '~/plugins/userService'
 import type { UserDetails } from '~/utils/types'
 import { getTokenCookie } from '~/utils/util'
 import { formatCpf } from '~/utils/cpf'
-import { getApiErrorMessage } from '~/utils/apiFetch'
-import { getGoogleCredentialEmail, promptGoogleCredential } from '~/utils/googleAuth'
+import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiFetch'
+import { getGoogleCredentialProfile, promptGoogleCredential } from '~/utils/googleAuth'
 
 definePageMeta({ layout: 'app' })
 
@@ -204,6 +204,33 @@ function handleLinkGoogle() {
   void promptGoogleCredential(
     clientId,
     async (token) => {
+      const profile = getGoogleCredentialProfile(token)
+      const accountEmail = (user.value?.email || form.email || '').trim()
+      const selectedEmail = profile.email?.trim() || ''
+
+      if (!selectedEmail) {
+        toast.add({
+          title: t('attention'),
+          description: t('accountPage.googleEmailUnknown'),
+          icon: 'i-lucide-alert-triangle',
+          color: 'error'
+        })
+        return
+      }
+
+      if (accountEmail && selectedEmail.toLowerCase() !== accountEmail.toLowerCase()) {
+        toast.add({
+          title: t('attention'),
+          description: t('accountPage.googleEmailMismatch', {
+            googleEmail: selectedEmail,
+            email: accountEmail
+          }),
+          icon: 'i-lucide-alert-triangle',
+          color: 'error'
+        })
+        return
+      }
+
       googleLinking.value = true
       try {
         const response = await $userService.linkGoogle(token)
@@ -212,7 +239,7 @@ function handleLinkGoogle() {
           user.value = {
             ...user.value,
             googleLinked: true,
-            googleEmail: getGoogleCredentialEmail(token)
+            googleEmail: selectedEmail
           }
         }
         toast.add({
@@ -223,9 +250,15 @@ function handleLinkGoogle() {
         })
       } catch (e) {
         console.error(e)
+        const status = getApiErrorStatus(e)
+        const fallback = status === 409
+          ? t('accountPage.googleLinkConflict')
+          : status === 400
+            ? t('accountPage.googleEmailMismatchShort')
+            : t('accountPage.googleLinkError')
         toast.add({
           title: t('attention'),
-          description: getApiErrorMessage(e, t('accountPage.googleLinkError')),
+          description: getApiErrorMessage(e, fallback),
           icon: 'i-lucide-alert-triangle',
           color: 'error'
         })
