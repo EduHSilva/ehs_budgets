@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PaymentStatusBadge from '~/components/PaymentStatusBadge.vue'
 import type { Budget, PaymentStatus } from '~/utils/types'
+import { buildBudgetPdf, getBudgetPdfFileName } from '~/utils/budgetPdf'
 
 const route = useRoute()
 const { $budgetService } = useNuxtApp()
@@ -13,6 +14,7 @@ const loadFailed = ref(false)
 const linkExpired = ref(false)
 const deciding = ref(false)
 const refreshing = ref(false)
+const exportingPdf = ref(false)
 
 function getErrorStatus(e: unknown) {
   const error = e as { statusCode?: number, status?: number, response?: { status?: number } }
@@ -166,6 +168,37 @@ function goToPayment() {
   }
 }
 
+async function handleGeneratePdf() {
+  if (!budget.value) return
+  exportingPdf.value = true
+  try {
+    const pdf = await buildBudgetPdf({
+      budget: budget.value,
+      budgetId: budget.value.id || 'orcamento',
+      t: $t,
+      approvalUrl: import.meta.client ? window.location.href : undefined,
+      paymentUrl: budget.value.paymentUrl || undefined
+    })
+    pdf.save(getBudgetPdfFileName(budget.value, budget.value.id || 'orcamento'))
+    toast.add({
+      title: $t('success'),
+      description: $t('budget.pdfGenerated'),
+      icon: 'i-lucide-file-down',
+      color: 'success'
+    })
+  } catch (e) {
+    console.error(e)
+    toast.add({
+      title: $t('attention'),
+      description: $t('budget.pdfError'),
+      icon: 'i-lucide-alert-triangle',
+      color: 'error'
+    })
+  } finally {
+    exportingPdf.value = false
+  }
+}
+
 async function decide(status: 'APPROVED' | 'DENY') {
   deciding.value = true
   try {
@@ -255,6 +288,15 @@ async function decide(status: 'APPROVED' | 'DENY') {
             <p class="mt-2 text-muted">
               {{ $t('budget.validate') }}: {{ budget.validate ?? 0 }} {{ $t('budget.validForDays') }}
             </p>
+            <UButton
+              class="mt-3"
+              icon="i-lucide-file-down"
+              color="neutral"
+              variant="outline"
+              :label="$t('budget.generatePdf')"
+              :loading="exportingPdf"
+              @click="handleGeneratePdf"
+            />
           </div>
         </div>
 
