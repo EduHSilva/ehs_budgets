@@ -1,11 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
-const runtimeConfig = useRuntimeConfig()
 const showAuthCta = computed(() => !route.path.startsWith('/auth'))
-const privacyUrl = computed(() => {
-  const base = runtimeConfig.app.baseURL || '/'
-  return `${base.endsWith('/') ? base : `${base}/`}privacidade/`
-})
+const privacyUrl = '/app/privacidade/'
 </script>
 
 <template>

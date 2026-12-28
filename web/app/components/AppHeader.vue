@@ -6,7 +6,6 @@ import { clearSessionState } from '~/utils/util'
 const { t } = useI18n()
 const route = useRoute()
 const user = useUser()
-const appBase = useRuntimeConfig().app.baseURL
 
 const menuOpen = ref(false)
 
@@ -57,8 +56,7 @@ async function handleLogout() {
 }
 
 function openPrivacy() {
-  const base = appBase || '/'
-  window.location.href = `${base.endsWith('/') ? base : `${base}/`}privacidade/`
+  window.location.href = '/app/privacidade/'
 }
 
 const userMenuItems = computed<DropdownMenuItem[]>(() => [

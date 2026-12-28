@@ -3,7 +3,6 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const { t } = useI18n()
 const route = useRoute()
-const appBase = useRuntimeConfig().app.baseURL
 
 const isActive = (path: string) => route.path === path || route.path.startsWith(`${path}/`)
 
@@ -34,10 +33,7 @@ const navUi = {
   childLink: 'h-9 text-[13px] text-sidebar-muted hover:text-sidebar-text data-[active=true]:text-sidebar-text data-[active=true]:before:bg-white/6 hover:before:bg-white/6'
 }
 
-const privacyHref = computed(() => {
-  const base = appBase || '/'
-  return `${base.endsWith('/') ? base : `${base}/`}privacidade/`
-})
+const privacyHref = '/app/privacidade/'
 const year = new Date().getFullYear()
 </script>
 
