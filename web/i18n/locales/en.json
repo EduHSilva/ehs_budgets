@@ -512,7 +512,7 @@
     "lastAccess": "Last access",
     "personalInfo": "Personal information",
     "fullName": "Name",
-    "emailHint": "The email is used for login and for confirmation links.",
+    "emailHint": "The email is used for sign-in and cannot be changed.",
     "language": "Interface language",
     "languageHint": "It also sets the display currency: Portuguese uses BRL and English uses USD.",
     "saveChanges": "Save changes",

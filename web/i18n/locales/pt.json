@@ -512,7 +512,7 @@
     "lastAccess": "Último acesso",
     "personalInfo": "Informações pessoais",
     "fullName": "Nome",
-    "emailHint": "O e-mail é usado para login e para os links de confirmação.",
+    "emailHint": "O e-mail é usado para login e não pode ser alterado.",
     "language": "Idioma da interface",
     "languageHint": "Também define a moeda exibida: português usa BRL e inglês usa USD.",
     "saveChanges": "Salvar alterações",

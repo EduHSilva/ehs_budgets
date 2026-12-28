@@ -9,7 +9,6 @@ export interface UserServiceOptions {
 
 export interface UserUpdatePayload {
   username: string
-  email: string
 }
 
 export interface UserService {
@@ -78,7 +77,7 @@ export default function userService({ apiUrl }: UserServiceOptions): UserService
     },
 
     async findById(id: string): Promise<DefaultResponse<UserDetails>> {
-      return await apiFetch(`${apiUrl}users/${id}`, {
+      return await apiFetch(`${apiUrl}${id}`, {
         headers: {
           Authorization: 'Bearer ' + getTokenCookie().value?.token
         }
@@ -86,7 +85,7 @@ export default function userService({ apiUrl }: UserServiceOptions): UserService
     },
 
     async update(id: string, payload: UserUpdatePayload): Promise<DefaultResponse<UserDetails>> {
-      return await apiFetch(`${apiUrl}users/${id}`, {
+      return await apiFetch(`${apiUrl}${id}`, {
         headers: {
           Authorization: 'Bearer ' + getTokenCookie().value?.token
         },

@@ -126,8 +126,7 @@ async function saveChanges() {
   saving.value = true
   try {
     const response = await $userService.update(current.id, {
-      username: form.username.trim(),
-      email: form.email.trim()
+      username: form.username.trim()
     })
 
     details.value = response.data
@@ -413,6 +412,7 @@ async function confirmUnlinkGoogle() {
               type="email"
               autocomplete="email"
               class="w-full"
+              readonly
             />
           </UFormField>
           <USelectMenu
