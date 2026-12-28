@@ -104,6 +104,8 @@ const refreshing = computed(() =>
 )
 
 function errorMessage(error: unknown, fallbackKey: string) {
+  const status = getApiErrorStatus(error)
+  if (!status || status >= 500) return t(fallbackKey)
   return getApiErrorMessage(error, t(fallbackKey))
 }
 
