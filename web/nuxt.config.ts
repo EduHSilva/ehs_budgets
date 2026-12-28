@@ -16,7 +16,15 @@ export default defineNuxtConfig({
   },
 
   app: {
-    baseURL: appBaseURL
+    baseURL: appBaseURL,
+    head: {
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: `${appBaseURL}favicon.svg` },
+        { rel: 'icon', href: `${appBaseURL}favicon.ico`, sizes: '32x32' },
+        { rel: 'apple-touch-icon', href: `${appBaseURL}apple-touch-icon.png` }
+      ],
+      htmlAttrs: { lang: 'pt-BR' }
+    }
   },
 
   css: ['~/assets/css/main.css'],
