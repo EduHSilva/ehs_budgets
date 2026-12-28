@@ -437,6 +437,39 @@ onMounted(async () => {
                 </UBadge>
               </div>
 
+              <dl
+                v-if="connect.accountExists && (connect.country || pendingRequirementsCount > 0 || connect.disabledReason)"
+                class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted"
+              >
+                <div
+                  v-if="connect.country"
+                  class="flex gap-1"
+                >
+                  <dt class="font-medium">
+                    {{ $t('paymentsSettings.connect.countryLabel') }}:
+                  </dt>
+                  <dd>{{ connect.country }}</dd>
+                </div>
+                <div
+                  v-if="pendingRequirementsCount > 0"
+                  class="flex gap-1"
+                >
+                  <dt class="font-medium">
+                    {{ $t('paymentsSettings.connect.requirementsLabel') }}:
+                  </dt>
+                  <dd>{{ pendingRequirementsCount }}</dd>
+                </div>
+                <div
+                  v-if="connect.disabledReason"
+                  class="flex gap-1"
+                >
+                  <dt class="font-medium">
+                    {{ $t('paymentsSettings.connect.reasonLabel') }}:
+                  </dt>
+                  <dd>{{ connect.disabledReason }}</dd>
+                </div>
+              </dl>
+
               <div
                 v-if="connect.accountExists && !connect.ready"
                 class="rounded-xl border border-warning/30 bg-warning/5 p-4"
