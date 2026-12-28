@@ -5,7 +5,7 @@ import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { UBadge, UButton } from '#components'
 import type { Worker } from '~/utils/types'
-import { formatCpf } from '~/utils/cpf'
+import { maskCpf } from '~/utils/cpf'
 
 definePageMeta({ layout: 'app' })
 
@@ -139,7 +139,7 @@ const columns: ColumnDef<WorkerRow>[] = [
   {
     accessorKey: 'cpf',
     header: $t('worker.cpf'),
-    cell: ({ row }) => formatCpf(row.original.cpf)
+    cell: ({ row }) => maskCpf(row.original.cpf)
   },
   {
     accessorKey: 'type',
@@ -375,7 +375,7 @@ async function confirmDelete() {
                 {{ worker.phone }}
               </p>
               <p class="text-sm text-muted">
-                {{ formatCpf(worker.cpf) }}
+                {{ maskCpf(worker.cpf) }}
               </p>
             </div>
             <UBadge

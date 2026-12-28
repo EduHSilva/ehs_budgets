@@ -10,6 +10,12 @@ export function formatCpf(value?: string | null) {
   return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`
 }
 
+export function maskCpf(value?: string | null) {
+  const digits = onlyDigits(value)
+  if (digits.length !== 11) return '-'
+  return `xxx.xxx.${digits.slice(6, 9)}-${digits.slice(9, 11)}`
+}
+
 export function isValidCpf(value?: string | null) {
   const cpf = onlyDigits(value)
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false

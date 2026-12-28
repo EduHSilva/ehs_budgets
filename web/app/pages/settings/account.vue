@@ -4,7 +4,7 @@ import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import { useUser } from '~/plugins/userService'
 import type { UserDetails } from '~/utils/types'
 import { getTokenCookie } from '~/utils/util'
-import { formatCpf } from '~/utils/cpf'
+import { maskCpf } from '~/utils/cpf'
 import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiFetch'
 import { getGoogleCredentialProfile, promptGoogleCredential } from '~/utils/googleAuth'
 
@@ -28,7 +28,7 @@ const googleEmail = computed(() => user.value?.googleEmail || null)
 const googleClientEnabled = computed(() => Boolean(config.public.googleClientId))
 const displayCpf = computed(() => {
   const value = details.value?.cpf || user.value?.cpf
-  return value ? formatCpf(value) : '-'
+  return value ? maskCpf(value) : '-'
 })
 
 const form = reactive({
