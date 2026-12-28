@@ -143,6 +143,12 @@ const showPaymentSection = computed(() => {
     || paymentStatus.value !== 'NONE'
     || ['APPROVED', 'WORKING'].includes(status)
 })
+const paidConfirmationAmount = computed(() => {
+  const cents = budget.value?.paymentAmountCents
+  if (typeof cents === 'number' && cents > 0) return cents / 100
+  return budget.value?.total ?? subtotal.value
+})
+
 const paidAtLabel = computed(() => {
   if (!budget.value?.paidAt) return ''
   const date = new Date(budget.value.paidAt)
@@ -366,7 +372,7 @@ async function decide(status: 'APPROVED' | 'DENY') {
               v-if="isPaid"
               class="mt-2 text-sm text-muted"
             >
-              {{ $t('payment.paidConfirmation', { total: formatCurrency(budget.total ?? subtotal) }) }}
+              {{ $t('payment.paidConfirmation', { total: formatCurrency(paidConfirmationAmount) }) }}
             </p>
             <p
               v-else-if="canPay"
